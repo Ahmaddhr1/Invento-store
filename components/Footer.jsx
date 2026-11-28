@@ -4,7 +4,8 @@
 // one centered column with only a few links, up to four columns with more.
 import Link from "next/link";
 import { useSite } from "./Providers";
-import { LINK_ICONS, WhatsApp } from "./Icons";
+import { LINK_ICONS, WhatsApp, Phone, Mail, Pin, Clock, File } from "./Icons";
+import { pic, SIZES } from "@/lib/img";
 
 const SOCIAL = new Set(["instagram", "facebook", "tiktok", "whatsapp"]);
 const NAMES = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", whatsapp: "WhatsApp", phone: "Phone", email: "Email", map: "Map", website: "Website" };
@@ -22,12 +23,18 @@ export default function Footer({ categories = [] }) {
   const socials = links.filter((l) => SOCIAL.has(l.type));
   const others = links.filter((l) => !SOCIAL.has(l.type));
   const pages = site.pages.filter((p) => p.showInFooter);
-  const contactRows = [c.phone && { href: `tel:${c.phone}`, label: c.phone }, c.email && { href: `mailto:${c.email}`, label: c.email }, c.address && { label: c.address }, c.hours && { label: c.hours }].filter(Boolean);
+  const contactRows = [
+    c.phone && { href: `tel:${c.phone}`, label: c.phone, icon: Phone, ltr: true },
+    c.whatsapp && { href: `https://wa.me/${c.whatsapp.replace(/\D/g, "")}`, label: c.whatsapp, icon: WhatsApp, ltr: true, external: true },
+    c.email && { href: `mailto:${c.email}`, label: c.email, icon: Mail, ltr: true },
+    c.address && { label: c.address, icon: Pin },
+    c.hours && { label: c.hours, icon: Clock },
+  ].filter(Boolean);
 
   const columns = [];
   const shop = [{ href: "/shop", label: t("All products") }, ...categories.slice(0, 5).map((x) => ({ href: `/shop?category=${x.id}`, label: x.name }))];
   if (categories.length) columns.push({ title: t("Shop"), items: shop });
-  if (pages.length || others.length) columns.push({ title: t("Pages"), items: [...pages.map((p) => ({ href: `/pages/${p.slug}`, label: p.title })), ...others.map((l) => ({ href: hrefOf(l), label: l.label || t(NAMES[l.type] || "Website"), external: true }))] });
+  if (pages.length || others.length) columns.push({ title: t("Pages"), items: [...pages.map((p) => ({ href: `/pages/${p.slug}`, label: p.title, icon: File })), ...others.map((l) => ({ href: hrefOf(l), label: l.label || t(NAMES[l.type] || "Website"), external: true, icon: LINK_ICONS[l.type] || LINK_ICONS.website }))] });
   if (contactRows.length) columns.push({ title: t("Contact"), items: contactRows });
   const cols = Math.min(4, 1 + columns.length);
   const wa = c.whatsapp?.replace(/\D/g, "");
@@ -38,7 +45,10 @@ export default function Footer({ categories = [] }) {
         <div className="wrap">
           <div className={`footer-grid cols-${cols}`}>
             <div style={{ display: "grid", gap: 16, alignContent: "start" }}>
-              <span className="footer-brand">{site.name}</span>
+              <Link href="/" className="footer-brand">
+                {site.logo && <img {...pic(site.logo, SIZES.thumb)} alt="" className="footer-logo" />}
+                <span>{site.name}</span>
+              </Link>
               {site.tagline && <p style={{ margin: 0, maxWidth: 360 }}>{site.tagline}</p>}
               {socials.length > 0 && (
                 <div className="socials">
@@ -60,16 +70,21 @@ export default function Footer({ categories = [] }) {
                   {col.items.map((it, i) =>
                     it.href ? (
                       it.external || /^(mailto|tel|https?):/i.test(it.href) ? (
-                        <a key={i} href={it.href} target={it.external ? "_blank" : undefined} rel="noreferrer" className="link" style={{ justifySelf: cols === 1 ? "center" : "start" }}>
-                          {it.label}
+                        <a key={i} href={it.href} target={it.external ? "_blank" : undefined} rel="noreferrer" className="link footer-item" style={{ justifySelf: cols === 1 ? "center" : "start" }}>
+                          {it.icon && <it.icon />}
+                          {it.ltr ? <bdi dir="ltr">{it.label}</bdi> : it.label}
                         </a>
                       ) : (
-                        <Link key={i} href={it.href} className="link" style={{ justifySelf: cols === 1 ? "center" : "start" }}>
+                        <Link key={i} href={it.href} className="link footer-item" style={{ justifySelf: cols === 1 ? "center" : "start" }}>
+                          {it.icon && <it.icon />}
                           {it.label}
                         </Link>
                       )
                     ) : (
-                      <span key={i}>{it.label}</span>
+                      <span key={i} className="footer-item" style={{ justifySelf: cols === 1 ? "center" : "start" }}>
+                        {it.icon && <it.icon />}
+                        {it.label}
+                      </span>
                     )
                   )}
                 </div>
