@@ -3,7 +3,7 @@
 // in this browser), the cart drawer, and the little "added" toast.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
-import { makeT, money } from "@/lib/i18n";
+import { layoutOf, makeT, money } from "@/lib/i18n";
 import { Check } from "./Icons";
 
 const SiteCtx = createContext(null);
@@ -22,6 +22,7 @@ export default function Providers({ site, children }) {
   const t = useMemo(() => makeT(lang), [lang]);
   const fmt = useCallback((n) => money(n, lang), [lang]);
   const motionLevel = site?.motion || "full";
+  const layout = layoutOf(site);
 
   // cart: [{ id, name, title, options, price, image, quantity, max }]
   const [items, setItems] = useState([]);
@@ -74,7 +75,7 @@ export default function Providers({ site, children }) {
   const count = items.reduce((n, l) => n + l.quantity, 0);
   const subtotal = items.reduce((n, l) => n + l.quantity * l.price, 0);
 
-  const siteValue = useMemo(() => ({ site, lang, t, fmt, motionLevel }), [site, lang, t, fmt, motionLevel]);
+  const siteValue = useMemo(() => ({ site, lang, t, fmt, motionLevel, layout }), [site, lang, t, fmt, motionLevel, layout]);
   const cartValue = useMemo(() => ({ items, add, setQty, clear, count, subtotal, open, setOpen, ready }), [items, add, setQty, clear, count, subtotal, open, ready]);
 
   return (

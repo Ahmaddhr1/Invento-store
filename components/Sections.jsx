@@ -18,9 +18,11 @@ export function Reveal({ children, delay = 0, y = 24, className, style }) {
   );
 }
 
-function Words({ text }) {
+export function Words({ text, delay = 0.1 }) {
   return (
-    <motion.span initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.07, delayChildren: 0.1 } } }} aria-label={text}>
+    // Each word is its own little box, so tell the browser the headline's own
+    // direction - otherwise an English title in an Arabic store reads backwards.
+    <motion.span dir={/[\u0590-\u08FF]/.test(text) ? "rtl" : "ltr"} initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.07, delayChildren: delay } } }} aria-label={text}>
       {text.split(" ").map((w, i) => (
         <span key={i} className="word" aria-hidden="true">
           <motion.span style={{ display: "inline-block" }} variants={rise}>

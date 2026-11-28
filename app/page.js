@@ -1,6 +1,7 @@
 import { getCatalog, groupCards } from "@/lib/api";
-import { makeT } from "@/lib/i18n";
+import { layoutOf, makeT } from "@/lib/i18n";
 import { Hero, Categories, ProductRow, Story } from "@/components/Sections";
+import { HeroLookbook, HeroShowroom, LookbookCategories, Rooms } from "@/components/Editions";
 
 // The homepage: the sections the shop turned on, in its order
 // (Settings -> Website -> Homepage).
@@ -18,6 +19,9 @@ export default async function Home() {
     sale: cards.filter((c) => c.onSale),
     all: newest,
   };
+  const layout = layoutOf(site);
+  // photos for the lookbook collage: the hero, then featured products, the story
+  const collage = [...new Set([site.hero?.image, main?.images?.[0], ...lists.featured.map((c) => c.product.images[0]), site.story?.image, ...cards.map((c) => c.product.images[0])].filter(Boolean))].slice(0, 3);
   const label = { categories: "Shop by category", featured: "Featured", new: "New arrivals", sale: "On sale", all: "All products" };
 
   return (
@@ -28,8 +32,12 @@ export default async function Home() {
           const title = s.title || t(label[s.type] || "");
           switch (s.type) {
             case "hero":
+              if (layout === "furniture") return <HeroShowroom key="hero" main={main} />;
+              if (layout === "clothing") return <HeroLookbook key="hero" main={main} images={collage} />;
               return <Hero key="hero" main={main} />;
             case "categories":
+              if (layout === "furniture") return <Rooms key="cats" title={s.title || t("The collection")} categories={categories} />;
+              if (layout === "clothing") return <LookbookCategories key="cats" title={title} categories={categories} />;
               return <Categories key="cats" title={title} categories={categories} />;
             case "story":
               return <Story key="story" />;

@@ -41,6 +41,7 @@ Changes made in Invento show on the store within about a minute.
 
 ## What the shop controls (Settings -> Website)
 
+- Layout: Showroom (furniture: full-screen hero, rooms, slow fabric wipes), Lookbook (clothing: photo collage, sizes on hover) or Classic; Automatic picks the one for the edition
 - Name, tagline, logo, accent color, theme (ivory / stone / night), motion (full / subtle / off), English or Arabic (right-to-left)
 - Announcement bar, hero (photo, title, button), main product, "our story" block
 - Homepage sections and their order: categories, featured, new arrivals, on sale, all products, story
