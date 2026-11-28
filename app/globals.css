@@ -853,3 +853,18 @@ a.size-chip:hover { background: var(--ink); color: var(--bg); border-color: var(
 .menu-group.open .menu-sub-link:nth-child(4) { transition-delay: 0.12s; }
 .menu-group.open .menu-sub-link:nth-child(n + 5) { transition-delay: 0.16s; }
 .menu-links .menu-sub-link:hover, .menu-links .menu-sub-link:active { color: var(--ink); }
+
+/* Short pages: the footer stays at the bottom of the screen instead of
+   floating halfway up. */
+body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
+body > main { flex: 1 0 auto; }
+.footer { flex-shrink: 0; }
+
+/* Footer: logo next to the name, an icon on each contact / page link */
+.footer-brand { display: inline-flex; align-items: center; gap: 12px; width: fit-content; }
+.footer-logo { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; background: #fff; }
+.footer-item { display: inline-flex; align-items: flex-start; gap: 10px; line-height: 1.45; }
+.footer-item svg { width: 17px; height: 17px; flex: none; margin-top: 2px; opacity: 0.65; transition: opacity 0.3s, transform 0.4s var(--ease); }
+a.footer-item:hover svg { opacity: 1; transform: translateX(2px); }
+[dir="rtl"] a.footer-item:hover svg { transform: translateX(-2px); }
+.cols-1 .footer-brand { margin-inline: auto; }
