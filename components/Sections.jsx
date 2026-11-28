@@ -7,6 +7,7 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { useSite } from "./Providers";
 import ProductCard, { Price } from "./ProductCard";
 import { Arrow, ArrowUpRight } from "./Icons";
+import { pic, SIZES } from "@/lib/img";
 
 const rise = { hidden: { y: "105%" }, show: { y: 0, transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } } };
 
@@ -79,11 +80,11 @@ export function Hero({ main }) {
           </motion.div>
         </div>
         <motion.div className="hero-visual" initial={{ opacity: 0, scale: 0.96, borderRadius: 48 }} animate={{ opacity: 1, scale: 1, borderRadius: 28 }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}>
-          <motion.img src={image} alt="" style={{ y, scale }} />
+          <motion.img {...pic(image, SIZES.half)} alt="" style={{ y, scale }} />
           {main && (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.8 }}>
               <Link href={`/p/${main.id}`} className="hero-card">
-                {main.images[0] && <img src={main.images[0]} alt="" />}
+                {main.images[0] && <img {...pic(main.images[0], SIZES.thumb)} alt="" />}
                 <span>
                   <strong style={{ display: "block", fontWeight: 600 }}>{main.title}</strong>
                   <Price price={main.price} compareAt={main.compareAt} />
@@ -139,7 +140,7 @@ export function Categories({ title, categories }) {
           {categories.map((c, i) => (
             <Reveal key={c.id} delay={i * 0.06}>
               <Link href={`/shop?category=${c.id}`} className="cat" style={{ display: "block" }}>
-                {c.image && <img src={c.image} alt="" loading="lazy" />}
+                {c.image && <img {...pic(c.image, SIZES.card)} alt="" loading="lazy" />}
                 <span className="cat-label">
                   <span>
                     <h3>{c.name}</h3>
@@ -173,7 +174,7 @@ export function Story() {
           </div>
           {s.image && (
             <div className="story-img">
-              <img src={s.image} alt="" loading="lazy" />
+              <img {...pic(s.image, SIZES.half)} alt="" loading="lazy" />
             </div>
           )}
         </Reveal>

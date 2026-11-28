@@ -7,8 +7,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { useCart, useSite } from "./Providers";
-import { Bag, Close, Menu, Search, ArrowUpRight, WhatsApp, Phone } from "./Icons";
+import { Bag, Close, Menu, Search, ArrowUpRight, WhatsApp, Phone, Plus } from "./Icons";
 import CartDrawer from "./CartDrawer";
+import { pic, SIZES } from "@/lib/img";
 
 export default function Header({ categories = [] }) {
   const { site, t } = useSite();
@@ -16,6 +17,7 @@ export default function Header({ categories = [] }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [openKey, setOpenKey] = useState(null);
   const bump = useAnimationControls();
 
   useEffect(() => {
@@ -24,7 +26,10 @@ export default function Header({ categories = [] }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  useEffect(() => setMenu(false), [pathname]);
+  useEffect(() => {
+    setMenu(false);
+    setOpenKey(null);
+  }, [pathname]);
   useEffect(() => {
     document.documentElement.style.overflow = menu ? "hidden" : "";
   }, [menu]);
@@ -39,6 +44,20 @@ export default function Header({ categories = [] }) {
     ...site.pages.filter((p) => p.showInFooter).slice(0, 1).map((p) => ({ href: `/pages/${p.slug}`, label: p.title })),
   ];
   const wa = site.contact?.whatsapp?.replace(/\D/g, "");
+  // Phone menu: plain links, and sections that open with a + to show
+  // what's inside (same size and style as the plain rows).
+  const NAMES = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", whatsapp: "WhatsApp", website: "Website", map: "Map" };
+  const social = (site.links || []).filter((l) => l.url && l.type !== "page" && l.type !== "phone" && l.type !== "email");
+  const pages = site.pages || [];
+  const sections = [
+    { key: "home", label: t("Home"), href: "/" },
+    categories.length
+      ? { key: "shop", label: t("Shop"), items: [{ href: "/shop", label: t("All products") }, ...categories.map((c) => ({ href: `/shop?category=${c.id}`, label: c.name }))] }
+      : { key: "shop", label: t("Shop"), href: "/shop" },
+    pages.length > 1 && { key: "pages", label: t("Pages"), items: pages.map((p) => ({ href: `/pages/${p.slug}`, label: p.title })) },
+    pages.length === 1 && { key: "page", label: pages[0].title, href: `/pages/${pages[0].slug}` },
+    social.length > 0 && { key: "follow", label: t("Follow"), items: social.map((l) => ({ href: l.url, label: l.label || t(NAMES[l.type] || "Website"), external: true })) },
+  ].filter(Boolean);
   const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
 
   return (
@@ -50,7 +69,7 @@ export default function Header({ categories = [] }) {
             <Menu />
           </button>
           <Link href="/" className="brand" aria-label={site.name}>
-            {site.logo ? <img src={site.logo} alt="" /> : null}
+            {site.logo ? <img {...pic(site.logo, SIZES.thumb)} alt="" /> : null}
             <span>{site.name}</span>
           </Link>
           <nav className="nav" aria-label="Main">
@@ -99,13 +118,39 @@ export default function Header({ categories = [] }) {
                 </button>
               </div>
               <div className="sheet-body">
-                <motion.nav className="menu-links" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.06, delayChildren: 0.15 } } }}>
-                  {[{ href: "/", label: t("Home") }, ...links, ...categories.slice(3, 8).map((c) => ({ href: `/shop?category=${c.id}`, label: c.name }))].map((l) => (
-                    <motion.div key={l.href} variants={{ hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] } } }}>
-                      <Link href={l.href}>
-                        <span>{l.label}</span>
-                        <ArrowUpRight width={18} height={18} />
-                      </Link>
+                <motion.nav className="menu-links" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.05, delayChildren: 0.12 } } }}>
+                  {sections.map((sec) => (
+                    <motion.div key={sec.key} variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } } }}>
+                      {sec.items ? (
+                        <div className={`menu-group ${openKey === sec.key ? "open" : ""}`}>
+                          <button type="button" className="menu-row" aria-expanded={openKey === sec.key} onClick={() => setOpenKey(openKey === sec.key ? null : sec.key)}>
+                            <span>{sec.label}</span>
+                            <span className="menu-plus" aria-hidden="true">
+                              <Plus width={20} height={20} />
+                            </span>
+                          </button>
+                          <div className="menu-sub">
+                            <div>
+                              {sec.items.map((it) =>
+                                it.external ? (
+                                  <a key={it.href} href={it.href} target="_blank" rel="noreferrer" className="menu-sub-link" tabIndex={openKey === sec.key ? 0 : -1}>
+                                    {it.label}
+                                  </a>
+                                ) : (
+                                  <Link key={it.href} href={it.href} className="menu-sub-link" tabIndex={openKey === sec.key ? 0 : -1}>
+                                    {it.label}
+                                  </Link>
+                                )
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <Link href={sec.href} className="menu-row">
+                          <span>{sec.label}</span>
+                          <ArrowUpRight width={18} height={18} />
+                        </Link>
+                      )}
                     </motion.div>
                   ))}
                 </motion.nav>

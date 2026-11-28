@@ -8,6 +8,7 @@ import { sortSizes } from "@/lib/sizes";
 import { motion } from "motion/react";
 import { useCart, useSite } from "./Providers";
 import { Plus, Arrow } from "./Icons";
+import { pic, SIZES } from "@/lib/img";
 
 const BADGE_LABEL = { sale: "Sale", new: "New", lowStock: "Low stock", madeToOrder: "Made to order", soldOut: "Sold out" };
 
@@ -61,8 +62,8 @@ export default function ProductCard({ card, index = 0 }) {
       <div className="card-media">
         {image ? (
           <>
-            <img src={image} alt={p.title} loading={index < 4 ? "eager" : "lazy"} />
-            {alt && <img className="alt" src={alt} alt="" loading="lazy" />}
+            <img {...pic(image, SIZES.card)} alt={p.title} loading={index < 4 ? "eager" : "lazy"} />
+            {alt && <img className="alt" {...pic(alt, SIZES.card)} alt="" loading="lazy" />}
           </>
         ) : (
           <span className="card-placeholder">{p.title.slice(0, 1)}</span>

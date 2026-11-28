@@ -14,6 +14,7 @@ import { useSite } from "./Providers";
 import { Price } from "./ProductCard";
 import { Hero, Reveal, Words } from "./Sections";
 import { Arrow, ArrowUpRight } from "./Icons";
+import { pic, SIZES } from "@/lib/img";
 
 const ease = [0.22, 1, 0.36, 1];
 const fade = (d) => ({ initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.9, delay: d, ease } });
@@ -38,7 +39,7 @@ export function HeroShowroom({ main }) {
     <section className="sr-hero" ref={ref}>
       <motion.div className="sr-frame" initial={{ clipPath: "inset(7% 5% 7% 5% round 36px)" }} animate={{ clipPath: "inset(0% 0% 0% 0% round 0px)" }} transition={{ duration: 1.7, ease }}>
         <motion.div className="sr-media" style={{ scale: grow }}>
-          <motion.img src={image} alt="" initial={{ scale: 1.22 }} animate={{ scale: 1 }} transition={{ duration: 3.2, ease: [0.16, 1, 0.3, 1] }} />
+          <motion.img {...pic(image, SIZES.full)} alt="" initial={{ scale: 1.22 }} animate={{ scale: 1 }} transition={{ duration: 3.2, ease: [0.16, 1, 0.3, 1] }} />
         </motion.div>
         <motion.div className="sr-veil" style={{ opacity: veil }} />
       </motion.div>
@@ -62,7 +63,7 @@ export function HeroShowroom({ main }) {
       {main && (
         <motion.div className="sr-pick" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.8, duration: 0.9, ease }}>
           <Link href={`/p/${main.id}`} className="hero-card">
-            {main.images[0] && <img src={main.images[0]} alt="" />}
+            {main.images[0] && <img {...pic(main.images[0], SIZES.thumb)} alt="" />}
             <span>
               <strong style={{ display: "block", fontWeight: 600 }}>{main.title}</strong>
               <Price price={main.price} compareAt={main.compareAt} />
@@ -95,7 +96,7 @@ function Room({ c, i }) {
           viewport={{ once: true, margin: "0px 0px -18% 0px" }}
           transition={{ duration: 1.4, ease }}
         >
-          {c.image ? <motion.img src={c.image} alt="" loading="lazy" style={{ y: drift }} /> : <span className="card-placeholder">{c.name.slice(0, 1)}</span>}
+          {c.image ? <motion.img {...pic(c.image, "(max-width: 860px) 100vw, 60vw")} alt="" loading="lazy" style={{ y: drift }} /> : <span className="card-placeholder">{c.name.slice(0, 1)}</span>}
         </motion.div>
       </Link>
       <div className="room-text">
@@ -174,7 +175,7 @@ export function HeroLookbook({ main, images }) {
                 animate={{ clipPath: "inset(0% 0% 0% 0% round 22px)" }}
                 transition={{ duration: 1.3, delay: 0.2 + i * 0.18, ease }}
               >
-                <motion.img src={src} alt="" initial={{ scale: 1.3 }} animate={{ scale: 1 }} transition={{ duration: 1.8, delay: 0.2 + i * 0.18, ease }} />
+                <motion.img {...pic(src, SIZES.half)} alt="" initial={{ scale: 1.3 }} animate={{ scale: 1 }} transition={{ duration: 1.8, delay: 0.2 + i * 0.18, ease }} />
               </motion.div>
             </motion.div>
           ))}
@@ -197,7 +198,7 @@ export function LookbookCategories({ title, categories }) {
           {categories.slice(0, 5).map((c, i) => (
             <Reveal key={c.id} delay={i * 0.08} className="lb-cat-cell">
               <Link href={`/shop?category=${c.id}`} className="cat lb-cat">
-                {c.image && <img src={c.image} alt="" loading="lazy" />}
+                {c.image && <img {...pic(c.image, SIZES.half)} alt="" loading="lazy" />}
                 <span className="cat-label">
                   <span>
                     <h3>{c.name}</h3>

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useCart, useSite } from "./Providers";
 import { Bag, Check, Phone, WhatsApp } from "./Icons";
+import { pic, SIZES } from "@/lib/img";
 
 const PHONE = /^[+\d][\d\s()-]{5,29}$/;
 const ease = [0.22, 1, 0.36, 1];
@@ -171,7 +172,7 @@ export default function CheckoutView() {
         {items.map((l) => (
           <div key={l.id} className="line">
             <div className="line-img" style={{ position: "relative" }}>
-              {l.image ? <img src={l.image} alt="" /> : null}
+              {l.image ? <img {...pic(l.image, SIZES.thumb)} alt="" /> : null}
               <span className="qty-badge">{l.quantity}</span>
             </div>
             <div>
