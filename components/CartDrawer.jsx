@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useCart, useSite } from "./Providers";
 import { Bag, Close, Minus, Plus } from "./Icons";
+import { pic, SIZES } from "@/lib/img";
 
 export default function CartDrawer() {
   const { site, t, fmt } = useSite();
@@ -64,7 +65,7 @@ export default function CartDrawer() {
                   {items.map((l) => (
                     <motion.div key={l.id} layout initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.4 }}>
                       <div className="line">
-                        <div className="line-img">{l.image ? <img src={l.image} alt="" /> : null}</div>
+                        <div className="line-img">{l.image ? <img {...pic(l.image, SIZES.thumb)} alt="" /> : null}</div>
                         <div>
                           <div className="line-top">
                             <span>{l.title}</span>

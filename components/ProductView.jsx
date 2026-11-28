@@ -18,6 +18,7 @@ function Reveal({ children, delay = 0, y = 16, style }) {
   );
 }
 import { Check, ChevronLeft, ChevronRight, Clock, File, Minus, Plus, Shield, Truck } from "./Icons";
+import { pic, SIZES } from "@/lib/img";
 
 const valuesOf = (p) => (p.style?.options || []).map((o) => o.value);
 
@@ -43,7 +44,7 @@ function Gallery({ images, title }) {
         {list.length > 1 &&
           list.map((src, j) => (
             <button key={src || j} type="button" className="thumb" aria-current={i === j} onClick={() => setI(j)} aria-label={`${title} ${j + 1}`}>
-              {src && <img src={src} alt="" />}
+              {src && <img {...pic(src, SIZES.thumb)} alt="" />}
             </button>
           ))}
       </div>
@@ -60,7 +61,7 @@ function Gallery({ images, title }) {
           {list[i] ? (
             <motion.img
               key={list[i]}
-              src={list[i]}
+              {...pic(list[i], SIZES.half)}
               alt={title}
               initial={grand ? { clipPath: rtl ? "inset(0% 100% 0% 0%)" : "inset(0% 0% 0% 100%)", scale: 1.08 } : { opacity: 0, scale: 1.04 }}
               animate={grand ? { clipPath: "inset(0% 0% 0% 0%)", scale: zoom ? 1.7 : 1 } : { opacity: 1, scale: zoom ? 1.7 : 1 }}

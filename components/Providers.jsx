@@ -5,6 +5,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { layoutOf, makeT, money } from "@/lib/i18n";
 import { Check } from "./Icons";
+import { pic, SIZES } from "@/lib/img";
 
 const SiteCtx = createContext(null);
 const CartCtx = createContext(null);
@@ -29,6 +30,14 @@ export default function Providers({ site, children }) {
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
   const [toast, setToast] = useState(null);
+  const [phone, setPhone] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)");
+    const on = () => setPhone(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
@@ -88,18 +97,21 @@ export default function Providers({ site, children }) {
               <motion.div
                 key={toast.key}
                 className="toast"
-                initial={{ opacity: 0, y: 24, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 16, scale: 0.98 }}
-                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                // phones: drops in from the top (Safari's bar and the
+                // WhatsApp button live at the bottom); computers: rises up
+                initial={{ opacity: 0, y: phone ? -20 : 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: phone ? -14 : 16 }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                 role="status"
               >
-                {toast.image ? <img src={toast.image} alt="" /> : <span className="empty-art" style={{ width: 36, height: 36 }}><Check /></span>}
-                <span>
-                  <strong>{toast.title}</strong> · {t("Added")}
+                {toast.image ? <img {...pic(toast.image, SIZES.thumb)} alt="" /> : <span className="empty-art" style={{ width: 36, height: 36 }}><Check /></span>}
+                <span className="toast-text">
+                  <strong>{toast.title}</strong>
+                  <span>{t("Added to your cart")}</span>
                 </span>
-                <button type="button" className="chip" style={{ height: 32, background: "transparent", color: "inherit", borderColor: "rgba(255,255,255,.25)" }} onClick={() => setOpen(true)}>
-                  {t("Your cart")}
+                <button type="button" className="toast-btn" onClick={() => { setToast(null); setOpen(true); }}>
+                  {t("View cart")}
                 </button>
               </motion.div>
             )}
