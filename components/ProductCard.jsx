@@ -4,6 +4,7 @@
 // for single products (styles open their page to pick a size).
 import { useState } from "react";
 import Link from "next/link";
+import { sortSizes } from "@/lib/sizes";
 import { motion } from "motion/react";
 import { useCart, useSite } from "./Providers";
 import { Plus, Arrow } from "./Icons";
@@ -21,8 +22,22 @@ export function Price({ price, compareAt, from }) {
   );
 }
 
+function sizesOf(card) {
+  const opts = card.product.style?.options || [];
+  const idx = opts.findIndex((o) => !o.hex);
+  if (idx < 0) return null;
+  const seen = new Map();
+  for (const v of card.variants) {
+    const val = v.style.options[idx]?.value;
+    if (!val) continue;
+    const cur = seen.get(val);
+    if (!cur || (!cur.href && v.inStock)) seen.set(val, { value: val, href: v.inStock ? `/p/${v.id}` : null });
+  }
+  return sortSizes([...seen.values()], (z) => z.value);
+}
+
 export default function ProductCard({ card, index = 0 }) {
-  const { t } = useSite();
+  const { t, layout } = useSite();
   const { add } = useCart();
   const [swatch, setSwatch] = useState(null);
   const p = card.product;
@@ -32,6 +47,8 @@ export default function ProductCard({ card, index = 0 }) {
   const href = `/p/${(swatch && card.variants.find((v) => v.images[0] === swatch.image)?.id) || p.id}`;
   const badges = card.badges.filter((b) => b !== "lowStock" || single).slice(0, 2);
   const from = card.minPrice !== card.maxPrice;
+  // Lookbook: the sizes appear on hover, each a shortcut to that size.
+  const sizes = layout === "clothing" && !single ? sizesOf(card) : null;
 
   return (
     <motion.article
@@ -59,7 +76,21 @@ export default function ProductCard({ card, index = 0 }) {
             ))}
           </div>
         )}
-        {card.inStock &&
+        {sizes?.length > 1 && card.inStock ? (
+          <div className="card-sizes" aria-label={t("Size")}>
+            {sizes.map((z, i) =>
+              z.href ? (
+                <Link key={z.value} href={z.href} className="size-chip" style={{ "--i": i }}>
+                  {z.value}
+                </Link>
+              ) : (
+                <span key={z.value} className="size-chip off" style={{ "--i": i }}>
+                  {z.value}
+                </span>
+              )
+            )}
+          </div>
+        ) : card.inStock &&
           (single ? (
             <button type="button" className="card-quick" onClick={() => add(p)} aria-label={`${t("Add to cart")}: ${p.title}`}>
               <Plus width={16} height={16} /> {t("Add to cart")}

@@ -1,7 +1,7 @@
 import { Newsreader, Instrument_Sans, IBM_Plex_Sans_Arabic, Noto_Naskh_Arabic } from "next/font/google";
 import "./globals.css";
 import { getCatalog } from "@/lib/api";
-import { dirOf, makeT } from "@/lib/i18n";
+import { dirOf, layoutOf, makeT } from "@/lib/i18n";
 import Providers from "@/components/Providers";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -49,7 +49,7 @@ export default async function RootLayout({ children }) {
   const site = data.site;
   const lang = site.language || "en";
   return (
-    <html lang={lang} dir={dirOf(lang)} className={fonts} data-theme={site.theme || "ivory"} data-motion={site.motion || "full"} style={{ "--accent": site.accent || "#D97757" }}>
+    <html lang={lang} dir={dirOf(lang)} className={fonts} data-theme={site.theme || "ivory"} data-motion={site.motion || "full"} data-layout={layoutOf(site)} style={{ "--accent": site.accent || "#D97757" }}>
       <body>
         <Providers site={site}>
           <Header categories={data.categories} />

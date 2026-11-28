@@ -4,6 +4,7 @@
 // (the address follows). The add button turns into a check when added.
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { sortSizes } from "@/lib/sizes";
 import { AnimatePresence, motion } from "motion/react";
 import { useCart, useSite } from "./Providers";
 import ProductCard, { Price } from "./ProductCard";
@@ -21,9 +22,18 @@ import { Check, ChevronLeft, ChevronRight, Clock, File, Minus, Plus, Shield, Tru
 const valuesOf = (p) => (p.style?.options || []).map((o) => o.value);
 
 function Gallery({ images, title }) {
-  const { t } = useSite();
+  const { t, layout } = useSite();
+  const grand = layout === "furniture";
   const [i, setI] = useState(0);
   const [zoom, setZoom] = useState(null);
+  // A new color/fabric brings its own photos: start again from the first
+  // (the change itself animates - a slow wipe in the showroom layout).
+  const sig = images.join("|");
+  const [seen, setSeen] = useState(sig);
+  if (seen !== sig) {
+    setSeen(sig);
+    setI(0);
+  }
   const list = images.length ? images : [null];
   const go = (d) => setI((x) => (x + d + list.length) % list.length);
   const rtl = typeof document !== "undefined" && document.documentElement.dir === "rtl";
@@ -52,10 +62,14 @@ function Gallery({ images, title }) {
               key={list[i]}
               src={list[i]}
               alt={title}
-              initial={{ opacity: 0, scale: 1.04 }}
-              animate={{ opacity: 1, scale: zoom ? 1.7 : 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ opacity: { duration: 0.5 }, scale: { duration: zoom ? 0.35 : 0.6, ease: [0.22, 1, 0.36, 1] } }}
+              initial={grand ? { clipPath: rtl ? "inset(0% 100% 0% 0%)" : "inset(0% 0% 0% 100%)", scale: 1.08 } : { opacity: 0, scale: 1.04 }}
+              animate={grand ? { clipPath: "inset(0% 0% 0% 0%)", scale: zoom ? 1.7 : 1 } : { opacity: 1, scale: zoom ? 1.7 : 1 }}
+              exit={grand ? { opacity: 1, transition: { duration: 1.1 } } : { opacity: 0 }}
+              transition={
+                grand
+                  ? { clipPath: { duration: 1.1, ease: [0.65, 0, 0.35, 1] }, scale: { duration: zoom ? 0.35 : 1.4, ease: [0.22, 1, 0.36, 1] } }
+                  : { opacity: { duration: 0.5 }, scale: { duration: zoom ? 0.35 : 0.6, ease: [0.22, 1, 0.36, 1] } }
+              }
               style={{ transformOrigin: zoom ? `${zoom.x}% ${zoom.y}%` : "50% 50%" }}
               drag={list.length > 1 ? "x" : false}
               dragConstraints={{ left: 0, right: 0 }}
@@ -108,7 +122,7 @@ function Accordion({ title, children, open: startOpen = false }) {
 }
 
 export default function ProductView({ product: initial, siblings, related, relatedLabel }) {
-  const { site, t, fmt, lang } = useSite();
+  const { site, t, fmt, lang, layout } = useSite();
   const fee = Number(site.checkout?.deliveryFee || 0);
   const { add } = useCart();
   const [current, setCurrent] = useState(initial);
@@ -126,7 +140,7 @@ export default function ProductView({ product: initial, siblings, related, relat
           const opt = v.style.options[i];
           if (opt && !seen.has(opt.value)) seen.set(opt.value, opt.hex);
         }
-        return { name: o.name, values: [...seen.entries()].map(([value, hex]) => ({ value, hex })) };
+        return { name: o.name, values: sortSizes([...seen.entries()].map(([value, hex]) => ({ value, hex })), (v) => v.value) };
       }),
     [options, siblings]
   );
@@ -147,11 +161,12 @@ export default function ProductView({ product: initial, siblings, related, relat
     setTimeout(() => setAdded(false), 1800);
   };
   const hasDetails = p.rows?.length > 0;
+  const dims = p.rows?.find((r) => r.key === "furniture.dimensions");
 
   return (
     <>
       <div className="wrap pdp">
-        <Gallery key={p.images.join("|") || p.id} images={p.images} title={p.title} />
+        <Gallery images={p.images} title={p.title} />
         <div className="info">
           <Reveal y={16}>
             <div style={{ display: "grid", gap: 10 }}>
@@ -169,6 +184,12 @@ export default function ProductView({ product: initial, siblings, related, relat
                 </motion.div>
               </AnimatePresence>
               {p.summary && <p className="muted" style={{ margin: 0, fontSize: 17 }}>{p.summary}</p>}
+              {layout === "furniture" && dims && (
+                <div className="dims">
+                  <span>{t("Dimensions")}</span>
+                  <strong>{dims.value}</strong>
+                </div>
+              )}
             </div>
           </Reveal>
 
@@ -327,7 +348,7 @@ export default function ProductView({ product: initial, siblings, related, relat
         <section className="section">
           <div className="wrap">
             <div className="section-head">
-              <h2>{t(relatedLabel)}</h2>
+              <h2>{t(layout === "furniture" && relatedLabel === "Complete the look" ? "Complete the room" : relatedLabel)}</h2>
             </div>
             <div className="grid">
               {related.map((c, i) => (
