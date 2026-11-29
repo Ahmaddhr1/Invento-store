@@ -54,7 +54,7 @@ export default async function RootLayout({ children }) {
         <Providers site={site}>
           <Header categories={data.categories} departments={data.departments || []} brands={data.brands || []} />
           {children}
-          <Footer categories={data.categories} departments={data.departments || []} />
+          <Footer categories={data.categories} departments={data.departments || []} brands={data.brands || []} />
         </Providers>
       </body>
     </html>

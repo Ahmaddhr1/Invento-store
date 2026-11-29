@@ -54,7 +54,7 @@ export default function Header({ categories = [], departments = [], brands = [] 
   // Clothing stores lead with their departments (Women / Men / Kids...),
   // others with their top categories.
   const deptHref = (d) => `/shop?department=${encodeURIComponent(d.name)}`;
-  const top = departments.length > 1 ? departments.slice(0, 4).map((d) => ({ href: deptHref(d), label: d.name })) : categories.slice(0, 3).map((c) => ({ href: `/shop?category=${c.id}`, label: c.name }));
+  const top = departments.length > 1 ? departments.slice(0, 4).map((d) => ({ href: deptHref(d), label: d.name })) : categories.slice(0, 3).map((c) => ({ href: `/categories/${c.id}`, label: c.name }));
   const links = [
     { href: "/shop", label: t("Shop") },
     ...top,
@@ -69,10 +69,10 @@ export default function Header({ categories = [], departments = [], brands = [] 
   const sections = [
     { key: "home", label: t("Home"), href: "/" },
     categories.length
-      ? { key: "shop", label: t("Shop"), items: [{ href: "/shop", label: t("All products") }, ...categories.map((c) => ({ href: `/shop?category=${c.id}`, label: c.name }))] }
+      ? { key: "shop", label: t("Shop"), items: [{ href: "/shop", label: t("All products") }, ...categories.slice(0, 8).map((c) => ({ href: `/categories/${c.id}`, label: c.name })), ...(categories.length > 1 ? [{ href: "/categories", label: t("All categories") }] : [])] }
       : { key: "shop", label: t("Shop"), href: "/shop" },
     departments.length > 1 && { key: "departments", label: t("Departments"), items: departments.map((d) => ({ href: deptHref(d), label: d.name })) },
-    brands.length > 1 && { key: "brands", label: t("Brands"), items: brands.map((b) => ({ href: `/shop?brand=${encodeURIComponent(b.name)}`, label: b.name })) },
+    brands.length > 1 && { key: "brands", label: t("Brands"), items: [...brands.slice(0, 8).map((b) => ({ href: `/brands/${encodeURIComponent(b.name)}`, label: b.name })), { href: "/brands", label: t("All brands") }] },
     pages.length > 1 && { key: "pages", label: t("Pages"), items: pages.map((p) => ({ href: `/pages/${p.slug}`, label: p.title })) },
     pages.length === 1 && { key: "page", label: pages[0].title, href: `/pages/${pages[0].slug}` },
     social.length > 0 && { key: "follow", label: t("Follow"), items: social.map((l) => ({ href: l.url, label: l.label || t(NAMES[l.type] || "Website"), external: true })) },

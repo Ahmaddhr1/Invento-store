@@ -65,5 +65,6 @@ The shop loads 24 products at a time (more as you scroll, or "Load more"),
 and its search waits until typing stops, then asks Invento, which searches
 names, brands, categories, departments, tags, descriptions and sizes/colors.
 
-Pages: `/` home, `/shop` (search, departments, categories, brands, sort), `/p/[id]` product,
+Pages: `/` home, `/shop` (search, departments, categories, brands, sort, numbered pages),
+`/categories` and `/categories/[id]`, `/brands` and `/brands/[name]` (each with its own products), `/p/[id]` product,
 `/checkout`, `/pages/[slug]`. The cart is kept in the visitor's browser.
