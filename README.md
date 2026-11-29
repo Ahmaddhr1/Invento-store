@@ -61,5 +61,9 @@ cp .env.example .env.local   # point INVENTO_URL at a running Invento
 npm run dev
 ```
 
-Pages: `/` home, `/shop` (search, categories, sort), `/p/[id]` product,
+The shop loads 24 products at a time (more as you scroll, or "Load more"),
+and its search waits until typing stops, then asks Invento, which searches
+names, brands, categories, departments, tags, descriptions and sizes/colors.
+
+Pages: `/` home, `/shop` (search, departments, categories, brands, sort), `/p/[id]` product,
 `/checkout`, `/pages/[slug]`. The cart is kept in the visitor's browser.
