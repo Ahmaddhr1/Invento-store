@@ -945,3 +945,10 @@ a.footer-item:hover svg { opacity: 1; transform: translateX(2px); }
 .search-row .price { font-size: 15px; white-space: nowrap; }
 .search-all { margin-top: 10px; }
 .search-all { position: sticky; bottom: 10px; box-shadow: 0 10px 30px -10px rgba(20, 20, 19, 0.4); }
+
+/* The brand row scrolls sideways, which also clips anything that rises
+   above it: give the hover lift and its shadow room inside the row
+   (the negative margin keeps the row exactly where it was). */
+.brands { padding: 12px 14px 26px; margin: -12px -14px -26px; scroll-padding-inline: 14px; }
+.cats { padding: 10px 12px 22px; margin: -10px -12px -22px; scroll-padding-inline: 12px; }
+@media (min-width: 861px) { .brands { padding-inline: 32px; margin-inline: -32px; scroll-padding-inline: 32px; } }
