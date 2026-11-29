@@ -11,7 +11,7 @@ import { Bag, Close, Menu, Search, ArrowUpRight, WhatsApp, Phone, Plus } from ".
 import CartDrawer from "./CartDrawer";
 import { pic, SIZES } from "@/lib/img";
 
-export default function Header({ categories = [] }) {
+export default function Header({ categories = [], departments = [], brands = [] }) {
   const { site, t } = useSite();
   const { count, setOpen } = useCart();
   const pathname = usePathname();
@@ -37,10 +37,13 @@ export default function Header({ categories = [] }) {
     if (count) bump.start({ scale: [1, 1.25, 0.95, 1], transition: { duration: 0.5 } });
   }, [count, bump]);
 
-  const topCats = categories.slice(0, 3);
+  // Clothing stores lead with their departments (Women / Men / Kids...),
+  // others with their top categories.
+  const deptHref = (d) => `/shop?department=${encodeURIComponent(d.name)}`;
+  const top = departments.length > 1 ? departments.slice(0, 4).map((d) => ({ href: deptHref(d), label: d.name })) : categories.slice(0, 3).map((c) => ({ href: `/shop?category=${c.id}`, label: c.name }));
   const links = [
     { href: "/shop", label: t("Shop") },
-    ...topCats.map((c) => ({ href: `/shop?category=${c.id}`, label: c.name })),
+    ...top,
     ...site.pages.filter((p) => p.showInFooter).slice(0, 1).map((p) => ({ href: `/pages/${p.slug}`, label: p.title })),
   ];
   const wa = site.contact?.whatsapp?.replace(/\D/g, "");
@@ -54,6 +57,8 @@ export default function Header({ categories = [] }) {
     categories.length
       ? { key: "shop", label: t("Shop"), items: [{ href: "/shop", label: t("All products") }, ...categories.map((c) => ({ href: `/shop?category=${c.id}`, label: c.name }))] }
       : { key: "shop", label: t("Shop"), href: "/shop" },
+    departments.length > 1 && { key: "departments", label: t("Departments"), items: departments.map((d) => ({ href: deptHref(d), label: d.name })) },
+    brands.length > 1 && { key: "brands", label: t("Brands"), items: brands.map((b) => ({ href: `/shop?brand=${encodeURIComponent(b.name)}`, label: b.name })) },
     pages.length > 1 && { key: "pages", label: t("Pages"), items: pages.map((p) => ({ href: `/pages/${p.slug}`, label: p.title })) },
     pages.length === 1 && { key: "page", label: pages[0].title, href: `/pages/${pages[0].slug}` },
     social.length > 0 && { key: "follow", label: t("Follow"), items: social.map((l) => ({ href: l.url, label: l.label || t(NAMES[l.type] || "Website"), external: true })) },

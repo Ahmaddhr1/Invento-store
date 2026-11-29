@@ -15,7 +15,9 @@ export default async function ShopPage({ searchParams }) {
     <ShopView
       cards={groupCards(data.products)}
       categories={data.categories}
-      initial={{ category: sp?.category || "", q: sp?.q || "", sale: sp?.sale === "1", focus: sp?.focus === "search" }}
+      departments={data.departments || []}
+      brands={data.brands || []}
+      initial={{ category: sp?.category || "", department: sp?.department || "", brand: sp?.brand || "", q: sp?.q || "", sale: sp?.sale === "1", focus: sp?.focus === "search" }}
     />
   );
 }

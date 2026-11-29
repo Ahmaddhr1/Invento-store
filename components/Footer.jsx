@@ -16,7 +16,7 @@ function hrefOf(l) {
   return l.url;
 }
 
-export default function Footer({ categories = [] }) {
+export default function Footer({ categories = [], departments = [] }) {
   const { site, t } = useSite();
   const c = site.contact || {};
   const links = site.links || [];
@@ -32,8 +32,9 @@ export default function Footer({ categories = [] }) {
   ].filter(Boolean);
 
   const columns = [];
-  const shop = [{ href: "/shop", label: t("All products") }, ...categories.slice(0, 5).map((x) => ({ href: `/shop?category=${x.id}`, label: x.name }))];
-  if (categories.length) columns.push({ title: t("Shop"), items: shop });
+  const depts = departments.length > 1 ? departments.slice(0, 4).map((d) => ({ href: `/shop?department=${encodeURIComponent(d.name)}`, label: d.name })) : [];
+  const shop = [{ href: "/shop", label: t("All products") }, ...depts, ...categories.slice(0, Math.max(2, 5 - depts.length)).map((x) => ({ href: `/shop?category=${x.id}`, label: x.name }))];
+  if (categories.length || depts.length) columns.push({ title: t("Shop"), items: shop });
   if (pages.length || others.length) columns.push({ title: t("Pages"), items: [...pages.map((p) => ({ href: `/pages/${p.slug}`, label: p.title, icon: File })), ...others.map((l) => ({ href: hrefOf(l), label: l.label || t(NAMES[l.type] || "Website"), external: true, icon: LINK_ICONS[l.type] || LINK_ICONS.website }))] });
   if (contactRows.length) columns.push({ title: t("Contact"), items: contactRows });
   const cols = Math.min(4, 1 + columns.length);

@@ -868,3 +868,33 @@ body > main { flex: 1 0 auto; }
 a.footer-item:hover svg { opacity: 1; transform: translateX(2px); }
 [dir="rtl"] a.footer-item:hover svg { transform: translateX(-2px); }
 .cols-1 .footer-brand { margin-inline: auto; }
+
+/* Department tabs on the shop page (Women / Men / Kids...): a pill glides
+   to the chosen one. */
+.dept-tabs { display: flex; gap: 4px; margin-top: 22px; overflow-x: auto; scrollbar-width: none; padding: 4px; border-radius: 999px; background: var(--sunken); width: fit-content; max-width: 100%; }
+.dept-tabs::-webkit-scrollbar { display: none; }
+.dept-tab { position: relative; flex: none; height: 42px; padding: 0 22px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--muted); transition: color 0.3s; }
+.dept-tab[aria-selected="true"] { color: var(--bg); }
+.dept-tab > span:not(.dept-pill) { position: relative; z-index: 1; }
+.dept-pill { position: absolute; inset: 0; border-radius: 999px; background: var(--ink); }
+
+/* Shop by brand */
+.brands { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(180px, 1fr); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: none; }
+.brands::-webkit-scrollbar { display: none; }
+.brands > * { scroll-snap-align: start; }
+.brand-card { position: relative; display: grid; justify-items: start; gap: 6px; height: 100%; padding: 18px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); transition: border-color 0.4s, transform 0.5s var(--ease), box-shadow 0.5s var(--ease); }
+.brand-card:hover { border-color: var(--ink); transform: translateY(-4px); box-shadow: var(--shadow-lift); }
+.brand-photo { width: 56px; height: 56px; border-radius: 999px; overflow: hidden; background: var(--sunken); display: grid; place-items: center; margin-bottom: 8px; font-family: var(--font-serif); font-size: 24px; color: var(--muted); }
+.brand-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease); }
+.brand-card:hover .brand-photo img { transform: scale(1.1); }
+.brand-name { font-family: var(--font-serif); font-size: 24px; line-height: 1.15; letter-spacing: -0.01em; unicode-bidi: plaintext; }
+.brand-count { font-size: 13px; color: var(--muted); }
+.brand-arrow { position: absolute; top: 16px; inset-inline-end: 16px; width: 32px; height: 32px; border-radius: 999px; display: grid; place-items: center; border: 1px solid var(--line); opacity: 0; transform: translateY(6px); transition: opacity 0.4s, transform 0.5s var(--ease), background 0.3s, color 0.3s; }
+.brand-card:hover .brand-arrow { opacity: 1; transform: none; background: var(--ink); color: var(--bg); border-color: var(--ink); }
+@media (hover: none) { .brand-arrow { opacity: 1; transform: none; } }
+
+/* Tile labels stay readable on light photos: the shade sits above the photo
+   and under the text. */
+.cat::before { z-index: 0; background: linear-gradient(180deg, transparent 40%, rgba(20, 20, 19, 0.68)); }
+.cat .cat-label { z-index: 1; }
+.cat-label h3 { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.25); }

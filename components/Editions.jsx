@@ -85,7 +85,7 @@ function Room({ c, i }) {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const drift = useTransform(scrollYProgress, [0, 1], ["-9%", "9%"]);
-  const href = `/shop?category=${c.id}`;
+  const href = c.href || `/shop?category=${c.id}`;
   return (
     <article className={`room ${i % 2 ? "flip" : ""}`} ref={ref}>
       <Link href={href} className="room-media" aria-label={c.name}>
@@ -197,7 +197,7 @@ export function LookbookCategories({ title, categories }) {
         <div className={`lb-cats n${Math.min(categories.length, 5)}`}>
           {categories.slice(0, 5).map((c, i) => (
             <Reveal key={c.id} delay={i * 0.08} className="lb-cat-cell">
-              <Link href={`/shop?category=${c.id}`} className="cat lb-cat">
+              <Link href={c.href || `/shop?category=${c.id}`} className="cat lb-cat">
                 {c.image && <img {...pic(c.image, SIZES.half)} alt="" loading="lazy" />}
                 <span className="cat-label">
                   <span>

@@ -52,9 +52,9 @@ export default async function RootLayout({ children }) {
     <html lang={lang} dir={dirOf(lang)} className={fonts} data-theme={site.theme || "ivory"} data-motion={site.motion || "full"} data-layout={layoutOf(site)} style={{ "--accent": site.accent || "#D97757" }}>
       <body>
         <Providers site={site}>
-          <Header categories={data.categories} />
+          <Header categories={data.categories} departments={data.departments || []} brands={data.brands || []} />
           {children}
-          <Footer categories={data.categories} />
+          <Footer categories={data.categories} departments={data.departments || []} />
         </Providers>
       </body>
     </html>
