@@ -9,6 +9,7 @@ import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { useCart, useSite } from "./Providers";
 import { Bag, Close, Menu, Search, ArrowUpRight, WhatsApp, Phone, Plus } from "./Icons";
 import CartDrawer from "./CartDrawer";
+import SearchPanel from "./SearchPanel";
 import { pic, SIZES } from "@/lib/img";
 
 export default function Header({ categories = [], departments = [], brands = [] }) {
@@ -17,6 +18,7 @@ export default function Header({ categories = [], departments = [], brands = [] 
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [searching, setSearching] = useState(false);
   const [openKey, setOpenKey] = useState(null);
   const bump = useAnimationControls();
 
@@ -29,7 +31,19 @@ export default function Header({ categories = [], departments = [], brands = [] 
   useEffect(() => {
     setMenu(false);
     setOpenKey(null);
+    setSearching(false);
   }, [pathname]);
+  // "/" opens search from anywhere (like big shops do), unless typing in a field.
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === "/" && !/input|textarea|select/i.test(e.target.tagName)) {
+        e.preventDefault();
+        setSearching(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   useEffect(() => {
     document.documentElement.style.overflow = menu ? "hidden" : "";
   }, [menu]);
@@ -85,9 +99,9 @@ export default function Header({ categories = [], departments = [], brands = [] 
             ))}
           </nav>
           <div className="header-actions">
-            <Link href="/shop?focus=search" className="icon-btn" aria-label={t("Search")}>
+            <button type="button" className="icon-btn" onClick={() => setSearching(true)} aria-label={t("Search")} aria-haspopup="dialog">
               <Search />
-            </Link>
+            </button>
             <motion.button type="button" className="icon-btn" onClick={() => setOpen(true)} aria-label={t("Open cart")} animate={bump}>
               <Bag />
               <AnimatePresence>
@@ -177,6 +191,7 @@ export default function Header({ categories = [], departments = [], brands = [] 
         )}
       </AnimatePresence>
       <CartDrawer />
+      <SearchPanel open={searching} onClose={() => setSearching(false)} categories={categories} departments={departments} />
     </>
   );
 }
