@@ -898,3 +898,25 @@ a.footer-item:hover svg { opacity: 1; transform: translateX(2px); }
 .cat::before { z-index: 0; background: linear-gradient(180deg, transparent 40%, rgba(20, 20, 19, 0.68)); }
 .cat .cat-label { z-index: 1; }
 .cat-label h3 { text-shadow: 0 1px 12px rgba(0, 0, 0, 0.25); }
+
+/* ---------- shop paging & search ---------- */
+.shimmer { background: linear-gradient(100deg, var(--sunken) 30%, color-mix(in srgb, var(--sunken) 55%, var(--bg)) 50%, var(--sunken) 70%); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.skeleton-card { pointer-events: none; }
+.grid.is-loading { opacity: 0.55; transition: opacity 0.25s; }
+.grid { transition: opacity 0.25s; }
+.field-search { position: relative; }
+.field-search input { padding-inline-end: 64px; }
+.search-clear { position: absolute; inset-inline-end: 10px; top: 50%; translate: 0 -50%; width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center; background: var(--sunken); color: var(--muted); }
+.search-clear svg { position: static; translate: none; width: 14px; height: 14px; }
+.search-wait { position: absolute; inset-inline-end: 44px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 999px; border: 2px solid var(--line); border-top-color: var(--ink); animation: spin 0.7s linear infinite; }
+.suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 20px; font-size: 14px; }
+.suggest-chip { gap: 8px; }
+.suggest-kind { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.load-more { display: grid; justify-items: center; gap: 12px; margin: 40px auto 8px; max-width: 320px; text-align: center; }
+.load-more p { margin: 0; font-size: 14px; }
+.load-bar { width: 100%; height: 3px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.load-bar span { display: block; height: 100%; background: var(--ink); border-radius: 99px; transition: width 0.6s var(--ease); }
+.end-note { text-align: center; margin: 36px 0 0; font-size: 14px; }
+.field-search input::-webkit-search-cancel-button, .field-search input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+@media (min-width: 861px) { .field-search { flex: 0 1 320px; } }
