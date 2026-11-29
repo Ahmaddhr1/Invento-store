@@ -1,6 +1,7 @@
 "use client";
 // The cart: slides in from the side; lines can be changed or removed
 // (removed lines collapse away smoothly).
+import OrderSummary from "./OrderSummary";
 import { useEffect } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
@@ -11,7 +12,6 @@ import { pic, SIZES } from "@/lib/img";
 export default function CartDrawer() {
   const { site, t, fmt } = useSite();
   const { items, setQty, subtotal, open, setOpen, count } = useCart();
-  const fee = Number(site.checkout?.deliveryFee || 0);
 
   useEffect(() => {
     if (!open) return;
@@ -95,20 +95,7 @@ export default function CartDrawer() {
             </div>
             {items.length > 0 && (
               <div className="drawer-foot">
-                <div>
-                  <div className="sum-row">
-                    <span>{t("Subtotal")}</span>
-                    <span>{fmt(subtotal)}</span>
-                  </div>
-                  <div className="sum-row muted">
-                    <span>{t("Delivery")}</span>
-                    <span>{fee ? fmt(fee) : t("Free")}</span>
-                  </div>
-                  <div className="sum-row total">
-                    <span>{t("Total")}</span>
-                    <span>{fmt(subtotal + fee)}</span>
-                  </div>
-                </div>
+                <OrderSummary subtotal={subtotal} />
                 <Link href="/checkout" className="btn btn-primary btn-block" onClick={() => setOpen(false)}>
                   {t("Checkout")}
                 </Link>

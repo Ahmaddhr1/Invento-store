@@ -2,6 +2,7 @@
 // Checkout: name, phone, address, a note. The order goes to the shop's
 // Invento as a draft (with the shop's own prices); the shop calls to confirm.
 // If the shop turned online orders off, the cart is sent on WhatsApp instead.
+import OrderSummary, { useOrderTotals } from "./OrderSummary";
 import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
@@ -20,7 +21,7 @@ function waLink(number, text) {
 export default function CheckoutView() {
   const { site, t, fmt } = useSite();
   const { items, subtotal, clear, ready } = useCart();
-  const fee = Number(site.checkout?.deliveryFee || 0);
+  const deal = useOrderTotals(subtotal);
   const enabled = site.checkout?.enabled !== false;
   const contact = site.contact || {};
   const [form, setForm] = useState({ name: "", phone: "", address: "", notes: "", website: "" });
@@ -35,7 +36,7 @@ export default function CheckoutView() {
 
   const cartText = [
     ...items.map((l) => `• ${l.quantity} × ${l.title}${l.options ? ` (${l.options})` : ""} - ${fmt(l.price * l.quantity)}`),
-    `${t("Total")}: ${fmt(subtotal + fee)}`,
+    `${t("Total")}: ${fmt(deal.total)}`,
     form.name && `${t("Full name")}: ${form.name}`,
     form.phone && `${t("Phone")}: ${form.phone}`,
     form.address && `${t("Delivery address")}: ${form.address}`,
@@ -154,7 +155,7 @@ export default function CheckoutView() {
           <button type="submit" className="btn btn-primary btn-block" disabled={busy || !ready} style={{ height: 54 }}>
             <AnimatePresence mode="wait" initial={false}>
               <motion.span key={busy ? "busy" : "idle"} initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -12, opacity: 0 }} transition={{ duration: 0.22 }} style={{ display: "inline-flex", gap: 10, alignItems: "center" }}>
-                {busy ? <><span className="spinner" /> {t("Placing order…")}</> : <><Check width={18} height={18} /> {t("Place order")} · {fmt(subtotal + fee)}</>}
+                {busy ? <><span className="spinner" /> {t("Placing order…")}</> : <><Check width={18} height={18} /> {t("Place order")} · {fmt(deal.total)}</>}
               </motion.span>
             </AnimatePresence>
           </button>
@@ -185,9 +186,7 @@ export default function CheckoutView() {
           </div>
         ))}
         <div style={{ paddingTop: 12 }}>
-          <div className="sum-row"><span>{t("Subtotal")}</span><span>{fmt(subtotal)}</span></div>
-          <div className="sum-row muted"><span>{t("Delivery")}</span><span>{fee ? fmt(fee) : t("Free")}</span></div>
-          <div className="sum-row total"><span>{t("Total")}</span><span>{fmt(subtotal + fee)}</span></div>
+          <OrderSummary subtotal={subtotal} />
         </div>
       </motion.aside>
     </div>
