@@ -174,9 +174,9 @@ export default function ProductView({ product: initial, siblings, related, relat
               {(p.brand || p.category || p.department) && (
                 <p className="eyebrow crumbs">
                   {[
-                    p.brand && <Link key="b" href={`/shop?brand=${encodeURIComponent(p.brand)}`} className="link">{p.brand}</Link>,
+                    p.brand && <Link key="b" href={`/brands/${encodeURIComponent(p.brand)}`} className="link">{p.brand}</Link>,
                     p.department && <Link key="d" href={`/shop?department=${encodeURIComponent(p.department)}`} className="link">{p.department}</Link>,
-                    p.category && <Link key="c" href={`/shop?category=${p.category.id}`} className="link">{p.category.name}</Link>,
+                    p.category && <Link key="c" href={`/categories/${p.category.id}`} className="link">{p.category.name}</Link>,
                   ]
                     .filter(Boolean)
                     .flatMap((el, i) => (i ? [<span key={`s${i}`}> · </span>, el] : [el]))}

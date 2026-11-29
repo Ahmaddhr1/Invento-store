@@ -34,7 +34,7 @@ export default async function Home() {
               if (layout === "clothing") return <HeroLookbook key="hero" main={main} images={collage} />;
               return <Hero key="hero" main={main} />;
             case "departments":
-              return <LookbookCategories key="depts" title={title} categories={departments} />;
+              return <LookbookCategories key="depts" title={title} categories={departments} href="/shop" />;
             case "brands":
               return <Brands key="brands" title={title} brands={brands} />;
             case "categories":

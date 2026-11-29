@@ -65,9 +65,9 @@ export default function SearchPanel({ open, onClose, categories = [], department
   const term = q.trim();
   const shortcuts = data
     ? [
-        ...(data.matches?.brands || []).map((b) => ({ key: `b:${b.name}`, label: b.name, kind: t("Brand"), href: `/shop?brand=${encodeURIComponent(b.name)}` })),
+        ...(data.matches?.brands || []).map((b) => ({ key: `b:${b.name}`, label: b.name, kind: t("Brand"), href: `/brands/${encodeURIComponent(b.name)}` })),
         ...(data.matches?.departments || []).map((d) => ({ key: `d:${d.name}`, label: d.name, kind: t("Department"), href: `/shop?department=${encodeURIComponent(d.name)}` })),
-        ...(data.matches?.categories || []).map((c) => ({ key: `c:${c.id}`, label: c.name, kind: t("Category"), href: `/shop?category=${c.id}` })),
+        ...(data.matches?.categories || []).map((c) => ({ key: `c:${c.id}`, label: c.name, kind: t("Category"), href: `/categories/${c.id}` })),
       ]
     : [];
   const rows = [...shortcuts.map((s) => ({ type: "link", ...s })), ...(data?.items || []).map((c) => ({ type: "product", key: c.key, card: c, href: `/p/${c.product.id}` }))];
@@ -142,7 +142,7 @@ export default function SearchPanel({ open, onClose, categories = [], department
                         </button>
                       ))}
                       {categories.slice(0, 8).map((c) => (
-                        <button key={c.id} type="button" className="chip" onClick={() => go(`/shop?category=${c.id}`)}>
+                        <button key={c.id} type="button" className="chip" onClick={() => go(`/categories/${c.id}`)}>
                           {c.name}
                         </button>
                       ))}

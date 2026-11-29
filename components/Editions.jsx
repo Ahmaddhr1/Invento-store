@@ -12,7 +12,7 @@ import Link from "next/link";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useSite } from "./Providers";
 import { Price } from "./ProductCard";
-import { Hero, Reveal, Words } from "./Sections";
+import { Hero, Reveal, SectionHead, Words } from "./Sections";
 import { Arrow, ArrowUpRight } from "./Icons";
 import { pic, SIZES } from "@/lib/img";
 
@@ -85,7 +85,7 @@ function Room({ c, i }) {
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const drift = useTransform(scrollYProgress, [0, 1], ["-9%", "9%"]);
-  const href = c.href || `/shop?category=${c.id}`;
+  const href = c.href || `/categories/${c.id}`;
   return (
     <article className={`room ${i % 2 ? "flip" : ""}`} ref={ref}>
       <Link href={href} className="room-media" aria-label={c.name}>
@@ -119,14 +119,12 @@ function Room({ c, i }) {
   );
 }
 
-export function Rooms({ title, categories }) {
+export function Rooms({ title, categories, href = "/categories" }) {
   if (!categories.length) return null;
   return (
     <section className="section rooms">
       <div className="wrap">
-        <Reveal className="section-head">
-          <h2>{title}</h2>
-        </Reveal>
+        <SectionHead title={title} href={href} />
         <div className="room-list">
           {categories.slice(0, 6).map((c, i) => (
             <Room key={c.id} c={c} i={i} />
@@ -185,19 +183,17 @@ export function HeroLookbook({ main, images }) {
   );
 }
 
-export function LookbookCategories({ title, categories }) {
+export function LookbookCategories({ title, categories, href = "/categories" }) {
   const { t } = useSite();
   if (categories.length < 2) return null;
   return (
     <section className="section">
       <div className="wrap">
-        <Reveal className="section-head">
-          <h2>{title}</h2>
-        </Reveal>
+        <SectionHead title={title} href={href} />
         <div className={`lb-cats n${Math.min(categories.length, 5)}`}>
           {categories.slice(0, 5).map((c, i) => (
             <Reveal key={c.id} delay={i * 0.08} className="lb-cat-cell">
-              <Link href={c.href || `/shop?category=${c.id}`} className="cat lb-cat">
+              <Link href={c.href || `/categories/${c.id}`} className="cat lb-cat">
                 {c.image && <img {...pic(c.image, SIZES.half)} alt="" loading="lazy" />}
                 <span className="cat-label">
                   <span>

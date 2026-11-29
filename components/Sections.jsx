@@ -129,17 +129,17 @@ export function ProductRow({ title, cards, href }) {
   );
 }
 
-export function Categories({ title, categories }) {
+export function Categories({ title, categories, href = "/categories" }) {
   const { t } = useSite();
   if (categories.length < 2) return null;
   return (
     <section className="section">
       <div className="wrap">
-        <SectionHead title={title} />
+        <SectionHead title={title} href={href} />
         <div className="cats">
           {categories.map((c, i) => (
             <Reveal key={c.id} delay={i * 0.06}>
-              <Link href={c.href || `/shop?category=${c.id}`} className="cat" style={{ display: "block" }}>
+              <Link href={c.href || `/categories/${c.id}`} className="cat" style={{ display: "block" }}>
                 {c.image && <img {...pic(c.image, SIZES.card)} alt="" loading="lazy" />}
                 <span className="cat-label">
                   <span>
@@ -185,17 +185,17 @@ export function Story() {
 
 // "Shop by brand": each brand as a card with a photo of one of its products,
 // its name large and how many items it has. Scrolls sideways on phones.
-export function Brands({ title, brands }) {
+export function Brands({ title, brands, href = "/brands" }) {
   const { t } = useSite();
   if (brands.length < 2) return null;
   return (
     <section className="section">
       <div className="wrap">
-        <SectionHead title={title} />
+        <SectionHead title={title} href={href} />
         <div className="brands">
           {brands.map((b, i) => (
             <Reveal key={b.name} delay={Math.min(i, 6) * 0.05}>
-              <Link href={`/shop?brand=${encodeURIComponent(b.name)}`} className="brand-card">
+              <Link href={`/brands/${encodeURIComponent(b.name)}`} className="brand-card">
                 <span className="brand-photo">{b.image ? <img {...pic(b.image, SIZES.thumb)} alt="" loading="lazy" /> : <span>{b.name.slice(0, 1)}</span>}</span>
                 <span className="brand-name">{b.name}</span>
                 <span className="brand-count">{b.count === 1 ? t("1 product") : t("{0} products", { 0: b.count })}</span>
