@@ -4,6 +4,7 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "motion/react";
+import useCalm from "@/lib/useCalm";
 import { useSite } from "./Providers";
 import ProductCard, { Price } from "./ProductCard";
 import { Arrow, ArrowUpRight } from "./Icons";
@@ -38,6 +39,7 @@ export function Words({ text, delay = 0.1 }) {
 
 export function Hero({ main }) {
   const { site, t } = useSite();
+  const calm = useCalm();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
@@ -80,7 +82,7 @@ export function Hero({ main }) {
           </motion.div>
         </div>
         <motion.div className="hero-visual" initial={{ opacity: 0, scale: 0.96, borderRadius: 48 }} animate={{ opacity: 1, scale: 1, borderRadius: 28 }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}>
-          <motion.img {...pic(image, SIZES.half)} alt="" style={{ y, scale }} />
+          <motion.img {...pic(image, SIZES.half)} alt="" style={calm ? undefined : { y, scale }} />
           {main && (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.8 }}>
               <Link href={`/p/${main.id}`} className="hero-card">
