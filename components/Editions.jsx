@@ -10,6 +10,7 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "motion/react";
+import useCalm from "@/lib/useCalm";
 import { useSite } from "./Providers";
 import { Price } from "./ProductCard";
 import { Hero, Reveal, SectionHead, Words } from "./Sections";
@@ -24,6 +25,7 @@ const wa = (n) => `https://wa.me/${String(n).replace(/\D/g, "")}`;
 
 export function HeroShowroom({ main }) {
   const { site, t } = useSite();
+  const calm = useCalm();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const grow = useTransform(scrollYProgress, [0, 1], [1, 1.18]);
@@ -37,13 +39,13 @@ export function HeroShowroom({ main }) {
 
   return (
     <section className="sr-hero" ref={ref}>
-      <motion.div className="sr-frame" initial={{ clipPath: "inset(7% 5% 7% 5% round 36px)" }} animate={{ clipPath: "inset(0% 0% 0% 0% round 0px)" }} transition={{ duration: 1.7, ease }}>
-        <motion.div className="sr-media" style={{ scale: grow }}>
-          <motion.img {...pic(image, SIZES.full)} alt="" initial={{ scale: 1.22 }} animate={{ scale: 1 }} transition={{ duration: 3.2, ease: [0.16, 1, 0.3, 1] }} />
+      <motion.div className="sr-frame" initial={calm ? false : { clipPath: "inset(7% 5% 7% 5% round 36px)" }} animate={{ clipPath: "inset(0% 0% 0% 0% round 0px)" }} transition={{ duration: 1.7, ease }}>
+        <motion.div className="sr-media" style={calm ? undefined : { scale: grow }}>
+          <motion.img {...pic(image, SIZES.full)} alt="" initial={calm ? false : { scale: 1.22 }} animate={{ scale: 1 }} transition={{ duration: 3.2, ease: [0.16, 1, 0.3, 1] }} />
         </motion.div>
-        <motion.div className="sr-veil" style={{ opacity: veil }} />
+        <motion.div className="sr-veil" style={{ opacity: calm ? 0.45 : veil }} />
       </motion.div>
-      <motion.div className="wrap sr-content" style={{ y: textY, opacity: textFade }}>
+      <motion.div className="wrap sr-content" style={calm ? undefined : { y: textY, opacity: textFade }}>
         <motion.p className="eyebrow sr-eyebrow" {...fade(0.7)}>{site.name}</motion.p>
         <h1>
           <Words text={title} delay={0.85} />
@@ -82,6 +84,7 @@ export function HeroShowroom({ main }) {
 
 function Room({ c, i }) {
   const { t } = useSite();
+  const calm = useCalm();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const drift = useTransform(scrollYProgress, [0, 1], ["-9%", "9%"]);
@@ -91,12 +94,12 @@ function Room({ c, i }) {
       <Link href={href} className="room-media" aria-label={c.name}>
         <motion.div
           className="room-reveal"
-          initial={{ clipPath: "inset(100% 0% 0% 0%)" }}
-          whileInView={{ clipPath: "inset(0% 0% 0% 0%)" }}
+          initial={calm ? { opacity: 0 } : { clipPath: "inset(100% 0% 0% 0%)" }}
+          whileInView={calm ? { opacity: 1 } : { clipPath: "inset(0% 0% 0% 0%)" }}
           viewport={{ once: true, margin: "0px 0px -18% 0px" }}
           transition={{ duration: 1.4, ease }}
         >
-          {c.image ? <motion.img {...pic(c.image, "(max-width: 860px) 100vw, 60vw")} alt="" loading="lazy" style={{ y: drift }} /> : <span className="card-placeholder">{c.name.slice(0, 1)}</span>}
+          {c.image ? <motion.img {...pic(c.image, "(max-width: 860px) 100vw, 60vw")} alt="" loading="lazy" style={calm ? undefined : { y: drift }} /> : <span className="card-placeholder">{c.name.slice(0, 1)}</span>}
         </motion.div>
       </Link>
       <div className="room-text">
@@ -139,6 +142,7 @@ export function Rooms({ title, categories, href = "/categories" }) {
 
 export function HeroLookbook({ main, images }) {
   const { site, t } = useSite();
+  const calm = useCalm();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const y0 = useTransform(scrollYProgress, [0, 1], ["0%", "-6%"]);
@@ -166,14 +170,14 @@ export function HeroLookbook({ main, images }) {
         </div>
         <div className={`lb-collage n${Math.min(3, images.length)}`}>
           {images.slice(0, 3).map((src, i) => (
-            <motion.div key={src} className={`lb-tile lb-${i}`} style={{ y: ys[i] }}>
+            <motion.div key={src} className={`lb-tile lb-${i}`} style={calm ? undefined : { y: ys[i] }}>
               <motion.div
                 className="lb-inner"
-                initial={{ clipPath: "inset(100% 0% 0% 0% round 22px)" }}
-                animate={{ clipPath: "inset(0% 0% 0% 0% round 22px)" }}
+                initial={calm ? { opacity: 0 } : { clipPath: "inset(100% 0% 0% 0% round 22px)" }}
+                animate={calm ? { opacity: 1 } : { clipPath: "inset(0% 0% 0% 0% round 22px)" }}
                 transition={{ duration: 1.3, delay: 0.2 + i * 0.18, ease }}
               >
-                <motion.img {...pic(src, SIZES.half)} alt="" initial={{ scale: 1.3 }} animate={{ scale: 1 }} transition={{ duration: 1.8, delay: 0.2 + i * 0.18, ease }} />
+                <motion.img {...pic(src, SIZES.half)} alt="" initial={calm ? false : { scale: 1.3 }} animate={{ scale: 1 }} transition={{ duration: 1.8, delay: 0.2 + i * 0.18, ease }} />
               </motion.div>
             </motion.div>
           ))}
