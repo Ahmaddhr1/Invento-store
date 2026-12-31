@@ -1,6 +1,6 @@
 "use client";
 // Sticky header. On computers each menu entry (Women, Phones, Bedroom...)
-// opens a panel with its categories, brands and models; on phones the same
+// opens a panel with its categories and brands; on phones the same
 // entries open with a + inside a sliding menu. The cart icon bumps when
 // something is added.
 import { useCallback, useEffect, useRef, useState } from "react";
