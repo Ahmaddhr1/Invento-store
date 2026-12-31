@@ -840,7 +840,7 @@ a.footer-item:hover svg { opacity: 1; transform: translateX(2px); }
 
 /* Department tabs on the shop page (Women / Men / Kids...): a pill glides
    to the chosen one. */
-.dept-tabs { display: flex; gap: 4px; margin-top: 22px; overflow-x: auto; scrollbar-width: none; padding: 4px; border-radius: 999px; background: var(--sunken); width: fit-content; max-width: 100%; }
+.dept-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 4px; border-radius: 999px; background: var(--sunken); width: fit-content; max-width: 100%; }
 .dept-tabs::-webkit-scrollbar { display: none; }
 .dept-tab { position: relative; flex: none; height: 42px; padding: 0 22px; border-radius: 999px; font-size: 15px; font-weight: 600; color: var(--muted); transition: color 0.3s; }
 .dept-tab[aria-selected="true"] { color: var(--bg); }
@@ -1008,3 +1008,26 @@ a.footer-item:hover svg { opacity: 1; transform: translateX(2px); }
 .header:has(.nav-panel) { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
 /* tablets: the bar gets tight with several departments, so they use the menu button */
 @media (max-width: 1023px) { .nav, .nav-panel, .nav-scrim { display: none; } .burger { display: grid; } }
+
+/* ---------- rows that scroll sideways (components/Row.jsx) ---------- */
+/* "overflow-x: auto" alone lets a row scroll down too, whenever a card lifts
+   or the tab pill slides. */
+.cats, .brands, .dept-tabs, .chips { overflow-y: hidden; overscroll-behavior-x: contain; }
+.row-scroll { position: relative; min-width: 0; }
+.toolbar-row > .row-scroll { flex: 1 1 100%; }
+.row-btn { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .row-btn { position: absolute; z-index: 3; top: 50%; width: 46px; height: 46px; margin-top: -23px; border-radius: 999px; display: grid; place-items: center; background: var(--bg); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 10px 26px -8px rgba(20, 20, 19, 0.35); transition: background 0.2s, color 0.2s; }
+  .row-btn:hover { background: var(--ink); color: var(--bg); }
+  .row-btn.at-left { left: -14px; }
+  .row-btn.at-right { right: -14px; }
+  /* tabs and filters: smaller arrows, and the words fade out under them */
+  .small > .row-btn { width: 34px; height: 34px; margin-top: -17px; box-shadow: none; }
+  .small > .row-btn.at-left { left: 0; }
+  .small > .row-btn.at-right { right: 0; }
+  .small { --l: 0px; --r: 0px; }
+  .small.more-left { --l: 42px; }
+  .small.more-right { --r: 42px; }
+  .small > :is(.chips, .dept-tabs) { mask-image: linear-gradient(90deg, transparent calc(var(--l) * 0.8), #000 calc(var(--l) * 1.6), #000 calc(100% - var(--r) * 1.6), transparent calc(100% - var(--r) * 0.8)); }
+}
+.row-scroll:has(> .dept-tabs) { margin-top: 22px; width: fit-content; max-width: 100%; }

@@ -5,6 +5,7 @@
 // photo hidden.
 import Link from "next/link";
 import { useSite } from "./Providers";
+import Row from "./Row";
 import ProductCard, { Price } from "./ProductCard";
 import { Arrow, ArrowUpRight } from "./Icons";
 import { pic, SIZES } from "@/lib/img";
@@ -117,7 +118,7 @@ export function Categories({ title, categories, href = "/categories" }) {
     <section className="section">
       <div className="wrap">
         <SectionHead title={title} href={href} />
-        <div className="cats">
+        <Row className="cats">
           {categories.map((c, i) => (
             <Link key={c.id} href={c.href || `/categories/${c.id}`} className="cat" style={{ display: "block" }}>
                 {c.image && <img {...pic(c.image, SIZES.card)} alt="" loading="lazy" />}
@@ -132,7 +133,7 @@ export function Categories({ title, categories, href = "/categories" }) {
                 </span>
               </Link>
           ))}
-        </div>
+        </Row>
       </div>
     </section>
   );
@@ -170,7 +171,7 @@ export function Brands({ title, brands, href = "/brands" }) {
     <section className="section">
       <div className="wrap">
         <SectionHead title={title} href={href} />
-        <div className="brands">
+        <Row className="brands">
           {brands.map((b, i) => (
             <Link key={b.name} href={`/brands/${encodeURIComponent(b.name)}`} className="brand-card">
                 <span className="brand-photo">{b.image ? <img {...pic(b.image, SIZES.thumb)} alt="" loading="lazy" /> : <span>{b.name.slice(0, 1)}</span>}</span>
@@ -181,7 +182,7 @@ export function Brands({ title, brands, href = "/brands" }) {
                 </span>
               </Link>
           ))}
-        </div>
+        </Row>
       </div>
     </section>
   );
