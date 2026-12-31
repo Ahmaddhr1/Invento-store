@@ -76,9 +76,9 @@ export default function Header({ menu: entries = [], categories = [], department
   const showBrands = site.menu?.brands !== false;
   const showSale = hasSale && site.menu?.sale !== false;
   const nav = [
-    ...top.map((e) => ({ key: `${e.type}:${e.id}`, href: e.href, label: labelOf(e, t), image: e.image, sale: e.sale && e.type !== "category" ? `${e.href}&sale=1` : null, all: t("All {0}", { 0: labelOf(e, t) }), groups: groupsOf(e, t) })),
+    ...top.map((e) => ({ key: `${e.type}:${e.id}`, href: e.href, label: labelOf(e, t), image: e.image, sale: e.sale && e.type !== "category" ? `${e.href}&sale=1` : null, groups: groupsOf(e, t) })),
     rest.length > 0 && { key: "more", label: t("More"), groups: [{ key: "more", title: "", wide: true, items: rest.map((e) => ({ href: e.href, label: labelOf(e, t) })) }] },
-    showBrands && brands.length > 2 && { key: "brands", href: "/brands", label: t("Brands"), all: t("All brands"), groups: [{ key: "brands", title: "", wide: true, items: brands.slice(0, 16).map((b) => ({ href: `/brands/${encodeURIComponent(b.name)}`, label: b.name })) }] },
+    showBrands && brands.length > 2 && { key: "brands", href: "/brands", label: t("Brands"), groups: [{ key: "brands", title: "", wide: true, items: brands.slice(0, 16).map((b) => ({ href: `/brands/${encodeURIComponent(b.name)}`, label: b.name })) }] },
     showSale && { key: "sale", href: "/shop?sale=1", label: t("Sale"), hot: true, groups: [] },
   ].filter(Boolean);
   const openPanel = nav.find((n) => n.key === panel && n.groups.length);
@@ -96,9 +96,9 @@ export default function Header({ menu: entries = [], categories = [], department
       const label = labelOf(e, t);
       if (!groups.length) return { key: `${e.type}:${e.id}`, label, href: e.href };
       const items = groups.flatMap((g) => [...(groups.length > 1 ? [{ heading: g.title }] : []), ...g.items]);
-      return { key: `${e.type}:${e.id}`, label, items: [{ href: e.href, label: t("All {0}", { 0: label }) }, ...items] };
+      return { key: `${e.type}:${e.id}`, label, href: e.href, items };
     }),
-    showBrands && brands.length > 1 && { key: "brands", label: t("Brands"), items: [...brands.slice(0, 8).map((b) => ({ href: `/brands/${encodeURIComponent(b.name)}`, label: b.name })), { href: "/brands", label: t("All brands") }] },
+    showBrands && brands.length > 1 && { key: "brands", label: t("Brands"), href: "/brands", items: brands.slice(0, 8).map((b) => ({ href: `/brands/${encodeURIComponent(b.name)}`, label: b.name })) },
     showSale && { key: "sale", label: t("Sale"), href: "/shop?sale=1" },
     pages.length > 1 && { key: "pages", label: t("Pages"), items: pages.map((p) => ({ href: `/pages/${p.slug}`, label: p.title })) },
     pages.length === 1 && { key: "page", label: pages[0].title, href: `/pages/${pages[0].slug}` },
@@ -172,16 +172,11 @@ export default function Header({ menu: entries = [], categories = [], department
                     </ul>
                   </div>
                 ))}
-                {openPanel.href && (
+                {openPanel.sale && (
                   <div className="nav-foot">
-                    <Link href={openPanel.href} className="link" onClick={() => showPanel(null, 0)}>
-                      {openPanel.all}
+                    <Link href={openPanel.sale} className="link hot" onClick={() => showPanel(null, 0)}>
+                      {t("On sale")}
                     </Link>
-                    {openPanel.sale && (
-                      <Link href={openPanel.sale} className="link hot" onClick={() => showPanel(null, 0)}>
-                        {t("On sale")}
-                      </Link>
-                    )}
                   </div>
                 )}
               </div>
@@ -222,12 +217,26 @@ export default function Header({ menu: entries = [], categories = [], department
                     <div key={sec.key}>
                       {sec.items ? (
                         <div className={`menu-group ${openKey === sec.key ? "open" : ""}`}>
-                          <button type="button" className="menu-row" aria-expanded={openKey === sec.key} onClick={() => setOpenKey(openKey === sec.key ? null : sec.key)}>
-                            <span>{sec.label}</span>
-                            <span className="menu-plus" aria-hidden="true">
-                              <Plus width={20} height={20} />
-                            </span>
-                          </button>
+                          {sec.href ? (
+                            // the name opens the page, the + opens what's inside
+                            <div className="menu-row">
+                              <Link href={sec.href} className="menu-name" onClick={() => setMenu(false)}>
+                                {sec.label}
+                              </Link>
+                              <button type="button" className="menu-toggle" aria-expanded={openKey === sec.key} aria-label={t("Show {0} menu", { 0: sec.label })} onClick={() => setOpenKey(openKey === sec.key ? null : sec.key)}>
+                                <span className="menu-plus" aria-hidden="true">
+                                  <Plus width={20} height={20} />
+                                </span>
+                              </button>
+                            </div>
+                          ) : (
+                            <button type="button" className="menu-row" aria-expanded={openKey === sec.key} onClick={() => setOpenKey(openKey === sec.key ? null : sec.key)}>
+                              <span>{sec.label}</span>
+                              <span className="menu-plus" aria-hidden="true">
+                                <Plus width={20} height={20} />
+                              </span>
+                            </button>
+                          )}
                           <div className="menu-sub">
                             <div>
                               {sec.items.map((it) =>
