@@ -89,11 +89,11 @@ export function SectionHead({ title, href }) {
   );
 }
 
-// A photo tile that opens a category (or the whole shop).
-function Tile({ item: c, className = "" }) {
+// A photo tile that opens a category.
+function Tile({ item: c }) {
   const { t } = useSite();
   return (
-    <Link href={c.href || `/categories/${c.id}`} className={`cat ${className}`} style={{ display: "block" }}>
+    <Link href={c.href || `/categories/${c.id}`} className="cat" style={{ display: "block" }}>
       {c.image && <img {...pic(c.image, SIZES.card)} alt="" loading="lazy" />}
       <span className="cat-label">
         <span>
@@ -109,27 +109,20 @@ function Tile({ item: c, className = "" }) {
 }
 
 // Rows are always full: 8 or 4 products (6 or 3 in the showroom, which has
-// three columns). A short row is filled at normal size, never stretched:
-// first with `more` products, then with `tiles` that open categories.
-// "View all" has the rest.
-export function ProductRow({ title, cards, href, rows = 1, more = [], tiles = [] }) {
+// three columns). A shop with only one to three shows just those, at the
+// normal size. "View all" has the rest.
+export function ProductRow({ title, cards, href, rows = 1 }) {
   const { layout } = useSite();
   if (!cards.length) return null;
   const cols = layout === "furniture" ? 3 : 4;
-  const have = new Set(cards.map((c) => c.key));
-  const all = cards.length < cols ? [...cards, ...more.filter((c) => !have.has(c.key))].slice(0, cols) : cards;
-  const show = all.length < cols ? all : all.slice(0, Math.min(rows, Math.floor(all.length / cols)) * cols);
-  const fill = tiles.slice(0, Math.max(0, cols - show.length));
+  const show = cards.length < cols ? cards : cards.slice(0, Math.min(rows, Math.floor(cards.length / cols)) * cols);
   return (
     <section className="section">
       <div className="wrap">
         <SectionHead title={title} href={href} />
-        <div className={`grid n${show.length + fill.length}`}>
+        <div className={`grid n${show.length}`}>
           {show.map((c, i) => (
             <ProductCard key={c.key} card={c} index={i} />
-          ))}
-          {fill.map((c) => (
-            <Tile key={c.id} item={c} className="fill" />
           ))}
         </div>
       </div>

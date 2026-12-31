@@ -725,11 +725,10 @@ html[dir="rtl"] .select { background-position: 18px 18px, 13px 18px; }
 .lb-cats > :first-child { grid-column: span 2; grid-row: span 2; }
 .lb-cat { min-height: 0; }
 .cat-count { font-size: 14px; }
-.lb-cats.n2 > * { grid-column: span 2; grid-row: span 2; }
 /* three or four: equal tiles, no wide strips */
 @media (min-width: 641px) {
-  .lb-cats:is(.n3, .n4) > * { grid-column: auto; grid-row: span 2; }
-  .lb-cats.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .lb-cats:is(.n2, .n3, .n4) > * { grid-column: auto; grid-row: span 2; }
+  .lb-cats:is(.n2, .n3) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .lb-cat h3 { font-size: clamp(24px, 2.6vw, 34px); }
 @media (max-width: 640px) {
@@ -985,16 +984,10 @@ a.footer-item:hover svg { opacity: 1; transform: translateX(2px); }
 .unveil { animation: unveil 0.8s var(--ease) both; animation-delay: calc(var(--i, 0) * 0.1s); }
 @keyframes unveil { from { clip-path: inset(0 0 100% 0 round 20px); } to { clip-path: inset(0 0 0 0 round 20px); } }
 
-/* ---------- short rows: filled with more of the shop, photos keep their shape ---------- */
-.cat.fill { aspect-ratio: auto; min-width: 0; }
-.fill::after { content: ""; display: block; padding-top: 110%; } /* its height when no product is beside it */
+/* ---------- short rows: only what the shop chose, at the normal size ---------- */
 @media (min-width: 761px) {
-  .grid.n1 { grid-template-columns: minmax(0, 460px); }
-  .grid.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grid.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  html .grid:is(.n1, .n2, .n3) .card-media { aspect-ratio: 1 / 1; }
-  html[data-layout="furniture"] .grid.n3 .card-media, [data-layout="furniture"] .grid.n3 .card-media { aspect-ratio: 5 / 4; }
-  .cats.n3 .cat { aspect-ratio: 1 / 1; }
+  .cats:is(.n2, .n3) { grid-auto-columns: calc((100% - 32px) / 3); }
+  .cats:is(.n2, .n3) .cat { aspect-ratio: 1 / 1; }
 
   /* a category's own page: a small photo beside its name */
   .collection-head.has-image { --edge: max(20px, calc((100% - var(--max)) / 2 + 20px)); min-height: 0; margin-bottom: 0; color: var(--ink); }
@@ -1012,7 +1005,6 @@ a.footer-item:hover svg { opacity: 1; transform: translateX(2px); }
   /* two columns: an odd last card takes the whole row */
   .grid:is(.n1, .n3) > :last-child { grid-column: 1 / -1; }
   html .grid:is(.n1, .n3) > :last-child .card-media { aspect-ratio: 3 / 2; }
-  .grid.n3 > .fill:last-child::after { padding-top: 55%; }
 }
 
 /* arrows point the way the page reads */
