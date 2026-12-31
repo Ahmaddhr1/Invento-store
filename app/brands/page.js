@@ -18,7 +18,7 @@ export default async function BrandsPage({ searchParams }) {
   const pg = pageOf(list, parseInt(sp?.page, 10));
   return (
     <>
-      <CollectionHead eyebrow={list.length === 1 ? t("1 brand") : t("{0} brands", { 0: list.length })} title={t("All brands")} />
+      <CollectionHead sub={list.length === 1 ? t("1 brand") : t("{0} brands", { 0: list.length })} title={t("All brands")} />
       <section className="wrap" style={{ paddingBottom: 24 }}>
         <BrandTiles items={pg.items} countLabel={(n) => (n === 1 ? t("1 product") : t("{0} products", { 0: n }))} />
         <PagedLinks {...pg} total={list.length} base="/brands" />

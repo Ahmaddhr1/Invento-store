@@ -2,6 +2,7 @@ import { Newsreader, Instrument_Sans, IBM_Plex_Sans_Arabic, Noto_Naskh_Arabic } 
 import "./globals.css";
 import { getCatalog } from "@/lib/api";
 import { dirOf, layoutOf, makeT } from "@/lib/i18n";
+import { menuOf } from "@/lib/menu";
 import Providers from "@/components/Providers";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -52,9 +53,9 @@ export default async function RootLayout({ children }) {
     <html lang={lang} dir={dirOf(lang)} className={fonts} data-theme={site.theme || "ivory"} data-motion={site.motion || "full"} data-layout={layoutOf(site)} style={{ "--accent": site.accent || "#D97757" }}>
       <body>
         <Providers site={site}>
-          <Header categories={data.categories} departments={data.departments || []} brands={data.brands || []} />
+          <Header menu={menuOf(data)} categories={data.categories} departments={data.departments || []} brands={data.brands || []} hasSale={data.home?.sale?.length > 0} />
           {children}
-          <Footer categories={data.categories} departments={data.departments || []} brands={data.brands || []} />
+          <Footer menu={menuOf(data)} categories={data.categories} brands={data.brands || []} />
         </Providers>
       </body>
     </html>

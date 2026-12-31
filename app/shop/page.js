@@ -1,5 +1,6 @@
 import { getCatalog, getProducts } from "@/lib/api";
 import { makeT } from "@/lib/i18n";
+import { roomsOf } from "@/lib/menu";
 import ShopView from "@/components/ShopView";
 
 export async function generateMetadata() {
@@ -19,6 +20,7 @@ export default async function ShopPage({ searchParams }) {
   const initial = {
     category: sp?.category || "",
     department: sp?.department || "",
+    room: sp?.room || "",
     brand: sp?.brand || "",
     q: sp?.q || "",
     sale: sp?.sale === "1",
@@ -28,5 +30,5 @@ export default async function ShopPage({ searchParams }) {
     focus: sp?.focus === "search",
   };
   const first = await getProducts({ ...initial, focus: undefined, limit: PAGE_SIZE, page: Math.max(1, parseInt(sp?.page, 10) || 1) });
-  return <ShopView categories={data.categories} departments={data.departments} brands={data.brands} initial={initial} first={first} pageSize={PAGE_SIZE} />;
+  return <ShopView categories={data.categories} departments={data.departments} rooms={roomsOf(data)} brands={data.brands} initial={initial} first={first} pageSize={PAGE_SIZE} />;
 }
