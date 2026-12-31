@@ -802,6 +802,9 @@ a.size-chip:hover { background: var(--ink); color: var(--bg); border-color: var(
   color: var(--ink);
   text-align: start;
 }
+.menu-links div.menu-row { padding: 0; }
+.menu-links .menu-row .menu-name { display: block; flex: 1; min-width: 0; font: inherit; padding: 13px 0; border: 0; color: inherit; }
+.menu-toggle { display: grid; place-items: center end; width: 56px; align-self: stretch; }
 .menu-plus { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--line); transition: transform 0.45s var(--ease), background 0.3s, color 0.3s, border-color 0.3s; }
 .menu-group.open .menu-plus { transform: rotate(45deg); background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .menu-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 0.28s var(--ease), visibility 0.28s; visibility: hidden; }
