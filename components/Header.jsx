@@ -11,7 +11,7 @@ import { useCart, useSite } from "./Providers";
 import { Bag, ChevronDown, Close, Menu, Search, ArrowUpRight, WhatsApp, Phone, Plus } from "./Icons";
 import CartDrawer from "./CartDrawer";
 import SearchPanel from "./SearchPanel";
-import { groupsOf } from "@/lib/menu";
+import { groupsOf, labelOf } from "@/lib/menu";
 import { pic, SIZES } from "@/lib/img";
 
 const MAX_TOP = 5; // entries on the bar; the rest go under "More"
@@ -73,11 +73,13 @@ export default function Header({ menu: entries = [], categories = [], department
 
   const top = entries.length > MAX_TOP + 1 ? entries.slice(0, MAX_TOP) : entries;
   const rest = entries.slice(top.length);
+  const showBrands = site.menu?.brands !== false;
+  const showSale = hasSale && site.menu?.sale !== false;
   const nav = [
-    ...top.map((e) => ({ key: `${e.type}:${e.id}`, href: e.href, label: t(e.name), image: e.image, sale: e.sale && e.type !== "category" ? `${e.href}&sale=1` : null, all: t("All {0}", { 0: t(e.name) }), groups: groupsOf(e, t) })),
-    rest.length > 0 && { key: "more", label: t("More"), groups: [{ key: "more", title: "", wide: true, items: rest.map((e) => ({ href: e.href, label: t(e.name) })) }] },
-    brands.length > 2 && { key: "brands", href: "/brands", label: t("Brands"), all: t("All brands"), groups: [{ key: "brands", title: "", wide: true, items: brands.slice(0, 16).map((b) => ({ href: `/brands/${encodeURIComponent(b.name)}`, label: b.name })) }] },
-    hasSale && { key: "sale", href: "/shop?sale=1", label: t("Sale"), hot: true, groups: [] },
+    ...top.map((e) => ({ key: `${e.type}:${e.id}`, href: e.href, label: labelOf(e, t), image: e.image, sale: e.sale && e.type !== "category" ? `${e.href}&sale=1` : null, all: t("All {0}", { 0: labelOf(e, t) }), groups: groupsOf(e, t) })),
+    rest.length > 0 && { key: "more", label: t("More"), groups: [{ key: "more", title: "", wide: true, items: rest.map((e) => ({ href: e.href, label: labelOf(e, t) })) }] },
+    showBrands && brands.length > 2 && { key: "brands", href: "/brands", label: t("Brands"), all: t("All brands"), groups: [{ key: "brands", title: "", wide: true, items: brands.slice(0, 16).map((b) => ({ href: `/brands/${encodeURIComponent(b.name)}`, label: b.name })) }] },
+    showSale && { key: "sale", href: "/shop?sale=1", label: t("Sale"), hot: true, groups: [] },
   ].filter(Boolean);
   const openPanel = nav.find((n) => n.key === panel && n.groups.length);
   const wa = site.contact?.whatsapp?.replace(/\D/g, "");
@@ -91,13 +93,13 @@ export default function Header({ menu: entries = [], categories = [], department
     { key: "shop", label: t("All products"), href: "/shop" },
     ...entries.map((e) => {
       const groups = groupsOf(e, t);
-      const label = t(e.name);
+      const label = labelOf(e, t);
       if (!groups.length) return { key: `${e.type}:${e.id}`, label, href: e.href };
       const items = groups.flatMap((g) => [...(groups.length > 1 ? [{ heading: g.title }] : []), ...g.items]);
       return { key: `${e.type}:${e.id}`, label, items: [{ href: e.href, label: t("All {0}", { 0: label }) }, ...items] };
     }),
-    brands.length > 1 && { key: "brands", label: t("Brands"), items: [...brands.slice(0, 8).map((b) => ({ href: `/brands/${encodeURIComponent(b.name)}`, label: b.name })), { href: "/brands", label: t("All brands") }] },
-    hasSale && { key: "sale", label: t("Sale"), href: "/shop?sale=1" },
+    showBrands && brands.length > 1 && { key: "brands", label: t("Brands"), items: [...brands.slice(0, 8).map((b) => ({ href: `/brands/${encodeURIComponent(b.name)}`, label: b.name })), { href: "/brands", label: t("All brands") }] },
+    showSale && { key: "sale", label: t("Sale"), href: "/shop?sale=1" },
     pages.length > 1 && { key: "pages", label: t("Pages"), items: pages.map((p) => ({ href: `/pages/${p.slug}`, label: p.title })) },
     pages.length === 1 && { key: "page", label: pages[0].title, href: `/pages/${pages[0].slug}` },
     social.length > 0 && { key: "follow", label: t("Follow"), items: social.map((l) => ({ href: l.url, label: l.label || t(NAMES[l.type] || "Website"), external: true })) },

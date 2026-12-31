@@ -2,7 +2,7 @@ import { getCatalog } from "@/lib/api";
 import { layoutOf, makeT } from "@/lib/i18n";
 import { Hero, Categories, ProductRow, Story, Brands } from "@/components/Sections";
 import { HeroLookbook, HeroShowroom, Mosaic } from "@/components/Editions";
-import { menuOf } from "@/lib/menu";
+import { roomsOf } from "@/lib/menu";
 
 // The homepage: the sections the shop turned on, in its order
 // (Settings -> Website -> Homepage).
@@ -12,7 +12,7 @@ export default async function Home() {
   const { site, categories, home } = data;
   // Departments (Women / Men / Kids...) and brands open the shop filtered.
   const departments = (data.departments || []).map((d) => ({ ...d, href: `/shop?department=${encodeURIComponent(d.name)}` }));
-  const rooms = menuOf(data).filter((e) => e.type === "room");
+  const rooms = roomsOf(data);
   const brands = data.brands || [];
   const showsDepartments = departments.length > 1 && site.sections.some((s) => s.type === "departments" && s.visible);
   const t = makeT(site.language);
