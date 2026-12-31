@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { useSite } from "./Providers";
+import Row from "./Row";
 import ProductCard from "./ProductCard";
 import SearchSelect from "./SearchSelect";
 import Pagination from "./Pagination";
@@ -169,7 +170,7 @@ export default function ShopView({ categories, departments = [], rooms = [], bra
       )}
       {tabs.length > 1 && (
         <div className="wrap">
-          <div className="dept-tabs" role="tablist" aria-label={byRoom ? t("Rooms") : t("Departments")}>
+          <Row small className="dept-tabs" role="tablist" aria-label={byRoom ? t("Rooms") : t("Departments")}>
             {[{ name: "" }, ...tabs].map((d) => (
               <button
                 key={d.name || "all"}
@@ -186,7 +187,7 @@ export default function ShopView({ categories, departments = [], rooms = [], bra
                 <span>{d.name ? t(d.name) : t("All")}</span>
               </button>
             ))}
-          </div>
+          </Row>
         </div>
       )}
       <div className="wrap shop-tools">
@@ -210,7 +211,7 @@ export default function ShopView({ categories, departments = [], rooms = [], bra
       </div>
       <div className="toolbar" ref={top}>
         <div className="wrap toolbar-row">
-          <div className="chips" role="toolbar">
+          <Row small className="chips" role="toolbar">
             {lock?.type !== "category" && (
               <>
                 <button type="button" className="chip" aria-pressed={!cat && !sale && !onlyNew && !featured} onClick={() => { setCat(""); setSale(false); setOnlyNew(false); setFeatured(false); }}>
@@ -229,7 +230,7 @@ export default function ShopView({ categories, departments = [], rooms = [], bra
             <button type="button" className="chip" aria-pressed={inStock} onClick={() => setInStock(!inStock)}>
               {t("In stock only")}
             </button>
-          </div>
+          </Row>
         </div>
       </div>
       <div className="wrap" style={{ paddingBottom: 24 }}>
