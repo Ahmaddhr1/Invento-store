@@ -985,35 +985,23 @@ a.footer-item:hover svg { opacity: 1; transform: translateX(2px); }
 .unveil { animation: unveil 0.8s var(--ease) both; animation-delay: calc(var(--i, 0) * 0.1s); }
 @keyframes unveil { from { clip-path: inset(0 0 100% 0 round 20px); } to { clip-path: inset(0 0 0 0 round 20px); } }
 
-/* ---------- short rows: the row is filled, the photos keep their shape ----------
-   One or two items: square photo with the words beside it. Three: square tiles. */
+/* ---------- short rows: filled with more of the shop, photos keep their shape ---------- */
+.cat.fill { aspect-ratio: auto; min-width: 0; }
+.fill::after { content: ""; display: block; padding-top: 110%; } /* its height when no product is beside it */
 @media (min-width: 761px) {
-  .grid.n1 { grid-template-columns: 1fr; }
+  .grid.n1 { grid-template-columns: minmax(0, 460px); }
   .grid.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   html .grid:is(.n1, .n2, .n3) .card-media { aspect-ratio: 1 / 1; }
-  .grid:is(.n1, .n2) .card { flex-direction: row; align-items: center; gap: 0; border-radius: var(--radius); background: var(--sunken); overflow: hidden; }
-  .grid:is(.n1, .n2) .card-media { flex: 0 0 50%; border-radius: 0; }
-  .grid:is(.n1, .n2) .card-body { flex: 1; min-width: 0; gap: 8px; padding: 24px; }
-  .grid.n2 .card-title { font-size: 20px; }
-  .grid.n1 .card-media { flex-basis: clamp(320px, 38%, 460px); }
-  .grid.n1 .card-body { gap: 12px; padding-inline: clamp(32px, 6vw, 88px); }
-  html .grid.n1 .card-title { font-size: clamp(28px, 3.4vw, 46px); line-height: 1.1; }
-  .grid.n1 .price { font-size: 22px; }
-
+  html[data-layout="furniture"] .grid.n3 .card-media, [data-layout="furniture"] .grid.n3 .card-media { aspect-ratio: 5 / 4; }
   .cats.n3 .cat { aspect-ratio: 1 / 1; }
-  .cats.n2 .cat { aspect-ratio: 2 / 1; }
-  .cats.n2 .cat img { inset-inline: auto 0; width: 50%; }
-  .cats.n2 .cat::before { display: none; }
-  .cats.n2 .cat-label { inset-inline: 24px calc(50% + 16px); bottom: 22px; color: var(--ink); }
-  .cats.n2 .cat-label h3 { color: var(--ink); text-shadow: none; }
 
-  /* a category's own page: its photo sits beside the name */
-  .collection-head.has-image { min-height: 320px; align-items: center; color: var(--ink); background: var(--sunken); }
-  .collection-head.has-image h1, .collection-head.has-image .eyebrow { color: var(--ink); }
-  .collection-head.has-image .collection-sub { color: var(--muted); opacity: 1; }
-  .collection-head.has-image .wrap { padding-inline-end: 360px; }
-  .collection-cover { inset-block: 24px; inset-inline: auto max(20px, calc((100% - var(--max)) / 2 + 20px)); aspect-ratio: 1 / 1; border-radius: var(--radius); overflow: hidden; }
+  /* a category's own page: a small photo beside its name */
+  .collection-head.has-image { --edge: max(20px, calc((100% - var(--max)) / 2 + 20px)); min-height: 0; margin-bottom: 0; color: var(--ink); }
+  .collection-head.has-image .wrap { min-height: 176px; padding-block: 32px; padding-inline-start: 156px; display: flex; flex-direction: column; justify-content: center; }
+  .collection-head.has-image h1 { color: var(--ink); margin-top: 0; font-size: clamp(40px, 5vw, 64px); }
+  .collection-head.has-image .collection-sub { color: var(--muted); opacity: 1; margin-top: 8px; }
+  .collection-cover { inset-block: 32px; inset-inline: var(--edge) auto; aspect-ratio: 1 / 1; border-radius: var(--radius); overflow: hidden; }
   .collection-cover::after { display: none; }
 }
 @media (min-width: 761px) and (max-width: 1080px) {
@@ -1024,6 +1012,7 @@ a.footer-item:hover svg { opacity: 1; transform: translateX(2px); }
   /* two columns: an odd last card takes the whole row */
   .grid:is(.n1, .n3) > :last-child { grid-column: 1 / -1; }
   html .grid:is(.n1, .n3) > :last-child .card-media { aspect-ratio: 3 / 2; }
+  .grid.n3 > .fill:last-child::after { padding-top: 55%; }
 }
 
 /* arrows point the way the page reads */

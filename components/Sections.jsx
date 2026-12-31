@@ -89,21 +89,47 @@ export function SectionHead({ title, href }) {
   );
 }
 
+// A photo tile that opens a category (or the whole shop).
+function Tile({ item: c, className = "" }) {
+  const { t } = useSite();
+  return (
+    <Link href={c.href || `/categories/${c.id}`} className={`cat ${className}`} style={{ display: "block" }}>
+      {c.image && <img {...pic(c.image, SIZES.card)} alt="" loading="lazy" />}
+      <span className="cat-label">
+        <span>
+          <h3>{t(c.name)}</h3>
+          <span style={{ fontSize: 13, opacity: 0.85 }}>{c.count === 1 ? t("1 product") : t("{0} products", { 0: c.count })}</span>
+        </span>
+        <span className="cat-arrow">
+          <Arrow width={18} height={18} />
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 // Rows are always full: 8 or 4 products (6 or 3 in the showroom, which has
-// three columns). A shop with only one to three gets fewer, wider cards
-// instead of a row with holes. "View all" has the rest.
-export function ProductRow({ title, cards, href, rows = 1 }) {
+// three columns). A short row is filled at normal size, never stretched:
+// first with `more` products, then with `tiles` that open categories.
+// "View all" has the rest.
+export function ProductRow({ title, cards, href, rows = 1, more = [], tiles = [] }) {
   const { layout } = useSite();
   if (!cards.length) return null;
   const cols = layout === "furniture" ? 3 : 4;
-  const show = cards.length < cols ? cards : cards.slice(0, Math.min(rows, Math.floor(cards.length / cols)) * cols);
+  const have = new Set(cards.map((c) => c.key));
+  const all = cards.length < cols ? [...cards, ...more.filter((c) => !have.has(c.key))].slice(0, cols) : cards;
+  const show = all.length < cols ? all : all.slice(0, Math.min(rows, Math.floor(all.length / cols)) * cols);
+  const fill = tiles.slice(0, Math.max(0, cols - show.length));
   return (
     <section className="section">
       <div className="wrap">
         <SectionHead title={title} href={href} />
-        <div className={`grid n${show.length}`}>
+        <div className={`grid n${show.length + fill.length}`}>
           {show.map((c, i) => (
             <ProductCard key={c.key} card={c} index={i} />
+          ))}
+          {fill.map((c) => (
+            <Tile key={c.id} item={c} className="fill" />
           ))}
         </div>
       </div>
@@ -112,26 +138,14 @@ export function ProductRow({ title, cards, href, rows = 1 }) {
 }
 
 export function Categories({ title, categories, href = "/categories" }) {
-  const { t } = useSite();
   if (categories.length < 2) return null;
   return (
     <section className="section">
       <div className="wrap">
         <SectionHead title={title} href={href} />
         <Row className={`cats n${categories.length}`}>
-          {categories.map((c, i) => (
-            <Link key={c.id} href={c.href || `/categories/${c.id}`} className="cat" style={{ display: "block" }}>
-                {c.image && <img {...pic(c.image, SIZES.card)} alt="" loading="lazy" />}
-                <span className="cat-label">
-                  <span>
-                    <h3>{t(c.name)}</h3>
-                    <span style={{ fontSize: 13, opacity: 0.85 }}>{t("{0} products", { 0: c.count })}</span>
-                  </span>
-                  <span className="cat-arrow">
-                    <Arrow width={18} height={18} />
-                  </span>
-                </span>
-              </Link>
+          {categories.map((c) => (
+            <Tile key={c.id} item={c} />
           ))}
         </Row>
       </div>
