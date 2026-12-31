@@ -8,15 +8,6 @@ import { sortSizes } from "@/lib/sizes";
 import { AnimatePresence, motion } from "motion/react";
 import { useCart, useSite } from "./Providers";
 import ProductCard, { Price } from "./ProductCard";
-
-// Above-the-fold details animate in on load (not on scroll).
-function Reveal({ children, delay = 0, y = 16, style }) {
-  return (
-    <motion.div style={style} initial={{ opacity: 0, y }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.75, delay: 0.1 + delay, ease: [0.22, 1, 0.36, 1] }}>
-      {children}
-    </motion.div>
-  );
-}
 import { Check, ChevronLeft, ChevronRight, Clock, File, Minus, Plus, Shield, Truck } from "./Icons";
 import { pic, SIZES } from "@/lib/img";
 
@@ -169,7 +160,7 @@ export default function ProductView({ product: initial, siblings, related, relat
       <div className="wrap pdp">
         <Gallery images={p.images} title={p.title} />
         <div className="info">
-          <Reveal y={16}>
+          <div>
             <div style={{ display: "grid", gap: 10 }}>
               {(p.brand || p.category || p.department) && (
                 <p className="eyebrow crumbs">
@@ -196,10 +187,10 @@ export default function ProductView({ product: initial, siblings, related, relat
                 </div>
               )}
             </div>
-          </Reveal>
+          </div>
 
           {optionValues.map((o, i) => (
-            <Reveal key={o.name} y={12} delay={0.05 * (i + 1)}>
+            <div key={o.name}>
               <div className="opt-label">
                 <span>{o.name}</span>
                 <span className="muted">{valuesOf(p)[i]}</span>
@@ -225,10 +216,10 @@ export default function ProductView({ product: initial, siblings, related, relat
                   );
                 })}
               </div>
-            </Reveal>
+            </div>
           ))}
 
-          <Reveal y={12} delay={0.15}>
+          <div>
             <div className="buy-row">
               <div className="qty">
                 <button type="button" onClick={() => setQty((q) => Math.max(1, q - 1))} aria-label={t("Decrease")}>
@@ -257,9 +248,9 @@ export default function ProductView({ product: initial, siblings, related, relat
                 </AnimatePresence>
               </button>
             </div>
-          </Reveal>
+          </div>
 
-          <Reveal y={10} delay={0.2}>
+          <div>
             <div style={{ display: "grid", gap: 10 }}>
               {p.stockLeft != null && p.inStock && (
                 <p className="note" style={{ margin: 0, color: "var(--sale)" }}>
@@ -285,7 +276,7 @@ export default function ProductView({ product: initial, siblings, related, relat
                 </p>
               )}
             </div>
-          </Reveal>
+          </div>
 
           <div>
             {p.description && (

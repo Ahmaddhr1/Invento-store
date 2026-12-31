@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { getCatalog } from "@/lib/api";
-import { Reveal } from "@/components/Sections";
 
 async function load(slug) {
   const data = await getCatalog();
@@ -21,14 +20,14 @@ export default async function InfoPage({ params }) {
   return (
     <section className="section">
       <div className="wrap">
-        <Reveal>
+        <div>
           <h1 style={{ marginBottom: 28 }}>{page.title}</h1>
-        </Reveal>
-        <Reveal delay={0.08} className="prose">
+        </div>
+        <div className="prose">
           {paras.map((p, i) => (
             <p key={i} style={{ whiteSpace: "pre-line" }}>{p}</p>
           ))}
-        </Reveal>
+        </div>
       </div>
     </section>
   );

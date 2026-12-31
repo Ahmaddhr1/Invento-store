@@ -1,101 +1,74 @@
 "use client";
-// Homepage building blocks: hero (headline words rise in, photo drifts with
-// the scroll), category tiles, product rows, and the story block.
-import { useRef } from "react";
+// Homepage building blocks. Everything is visible as soon as the page
+// arrives; the one animated moment is the hero, in plain CSS (hero-in /
+// unveil in globals.css), so it never waits for scripts and never leaves a
+// photo hidden.
 import Link from "next/link";
-import { motion, useScroll, useTransform } from "motion/react";
-import useCalm from "@/lib/useCalm";
 import { useSite } from "./Providers";
 import ProductCard, { Price } from "./ProductCard";
 import { Arrow, ArrowUpRight } from "./Icons";
 import { pic, SIZES } from "@/lib/img";
 
-const rise = { hidden: { y: "105%" }, show: { y: 0, transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } } };
+export const waLink = (n) => `https://wa.me/${String(n).replace(/\D/g, "")}`;
 
-export function Reveal({ children, delay = 0, y = 24, className, style }) {
+// The hero's words and buttons (all three looks share them).
+export function HeroText({ light = false, cta }) {
+  const { site, t } = useSite();
+  const h = site.hero || {};
+  const title = h.title || site.tagline || site.name;
   return (
-    <motion.div className={className} style={style} initial={{ opacity: 0, y }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "0px 0px -10% 0px" }} transition={{ duration: 0.85, delay, ease: [0.22, 1, 0.36, 1] }}>
-      {children}
-    </motion.div>
+    <div className="hero-text">
+      {/* an English title in an Arabic store keeps its own direction */}
+      <h1 dir={/[\u0590-\u08FF]/.test(title) ? "rtl" : "ltr"}>{title}</h1>
+      {h.subtitle && <p className="hero-sub">{h.subtitle}</p>}
+      <div className="hero-actions">
+        <Link href={h.ctaLink || "/shop"} className={`btn ${light ? "btn-light" : "btn-primary"}`}>
+          {h.ctaText || cta || t("Shop now")} <Arrow width={18} height={18} />
+        </Link>
+        {site.contact?.whatsapp && (
+          <a href={waLink(site.contact.whatsapp)} target="_blank" rel="noreferrer" className={`btn ${light ? "btn-glass" : "btn-ghost"}`}>
+            {t("Chat on WhatsApp")}
+          </a>
+        )}
+      </div>
+    </div>
   );
 }
 
-export function Words({ text, delay = 0.1 }) {
+export function HeroPick({ main }) {
+  if (!main) return null;
   return (
-    // Each word is its own little box, so tell the browser the headline's own
-    // direction - otherwise an English title in an Arabic store reads backwards.
-    <motion.span dir={/[\u0590-\u08FF]/.test(text) ? "rtl" : "ltr"} initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.07, delayChildren: delay } } }} aria-label={text}>
-      {text.split(" ").map((w, i) => (
-        <span key={i} className="word" aria-hidden="true">
-          <motion.span style={{ display: "inline-block" }} variants={rise}>
-            {w}
-            {" "}
-          </motion.span>
-        </span>
-      ))}
-    </motion.span>
+    <Link href={`/p/${main.id}`} className="hero-card">
+      {main.images[0] && <img {...pic(main.images[0], SIZES.thumb)} alt="" />}
+      <span>
+        <strong style={{ display: "block", fontWeight: 600 }}>{main.title}</strong>
+        <Price price={main.price} compareAt={main.compareAt} />
+      </span>
+      <ArrowUpRight width={18} height={18} />
+    </Link>
   );
 }
 
 export function Hero({ main }) {
-  const { site, t } = useSite();
-  const calm = useCalm();
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
-  const scale = useTransform(scrollYProgress, [0, 1], [1.02, 1.1]);
-  const h = site.hero || {};
-  const title = h.title || site.tagline || site.name;
-  const image = h.image || main?.images?.[0];
-  const cta = h.ctaText || t("Shop now");
-  const link = h.ctaLink || "/shop";
-  const fade = (d) => ({ initial: { opacity: 0, y: 16 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, delay: d, ease: [0.22, 1, 0.36, 1] } });
-
+  const { site } = useSite();
+  const image = site.hero?.image || main?.images?.[0];
   if (!image) {
     return (
-      <section className="hero hero-plain" ref={ref}>
+      <section className="hero hero-plain">
         <div className="wrap">
-          <motion.p className="eyebrow" {...fade(0)}>{site.name}</motion.p>
-          <h1 style={{ marginTop: 14 }}><Words text={title} /></h1>
-          {h.subtitle && <motion.p className="hero-sub" {...fade(0.45)}>{h.subtitle}</motion.p>}
-          <motion.div className="hero-actions" {...fade(0.6)}>
-            <Link href={link} className="btn btn-primary">{cta} <Arrow width={18} height={18} /></Link>
-          </motion.div>
+          <HeroText />
         </div>
       </section>
     );
   }
   return (
-    <section className="hero" ref={ref}>
+    <section className="hero">
       <div className="wrap hero-grid">
-        <div>
-          <motion.p className="eyebrow" {...fade(0)}>{site.name}</motion.p>
-          <h1 style={{ marginTop: 14 }}><Words text={title} /></h1>
-          {h.subtitle && <motion.p className="hero-sub" {...fade(0.45)}>{h.subtitle}</motion.p>}
-          <motion.div className="hero-actions" {...fade(0.6)}>
-            <Link href={link} className="btn btn-primary">{cta} <Arrow width={18} height={18} /></Link>
-            {site.contact?.whatsapp && (
-              <a href={`https://wa.me/${site.contact.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" className="btn btn-ghost">
-                {t("Chat on WhatsApp")}
-              </a>
-            )}
-          </motion.div>
+        <HeroText />
+        <div className="hero-visual unveil">
+          <img {...pic(image, SIZES.half)} alt="" fetchPriority="high" />
+          <HeroPick main={main} />
         </div>
-        <motion.div className="hero-visual" initial={{ opacity: 0, scale: 0.96, borderRadius: 48 }} animate={{ opacity: 1, scale: 1, borderRadius: 28 }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}>
-          <motion.img {...pic(image, SIZES.half)} alt="" style={calm ? undefined : { y, scale }} />
-          {main && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.8 }}>
-              <Link href={`/p/${main.id}`} className="hero-card">
-                {main.images[0] && <img {...pic(main.images[0], SIZES.thumb)} alt="" />}
-                <span>
-                  <strong style={{ display: "block", fontWeight: 600 }}>{main.title}</strong>
-                  <Price price={main.price} compareAt={main.compareAt} />
-                </span>
-                <ArrowUpRight width={18} height={18} />
-              </Link>
-            </motion.div>
-          )}
-        </motion.div>
       </div>
     </section>
   );
@@ -104,25 +77,31 @@ export function Hero({ main }) {
 export function SectionHead({ title, href }) {
   const { t } = useSite();
   return (
-    <Reveal className="section-head">
+    <div className="section-head">
       <h2>{title}</h2>
       {href && (
         <Link href={href} className="link" style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
           {t("View all")} <Arrow width={16} height={16} />
         </Link>
       )}
-    </Reveal>
+    </div>
   );
 }
 
-export function ProductRow({ title, cards, href }) {
+// Rows are always full: 8 or 4 products (6 or 3 in the showroom, which has
+// three columns). A shop with only one to three gets fewer, wider cards
+// instead of a row with holes. "View all" has the rest.
+export function ProductRow({ title, cards, href, rows = 1 }) {
+  const { layout } = useSite();
   if (!cards.length) return null;
+  const cols = layout === "furniture" ? 3 : 4;
+  const show = cards.length < cols ? cards : cards.slice(0, Math.min(rows, Math.floor(cards.length / cols)) * cols);
   return (
     <section className="section">
       <div className="wrap">
         <SectionHead title={title} href={href} />
-        <div className="grid">
-          {cards.map((c, i) => (
+        <div className={`grid n${show.length}`}>
+          {show.map((c, i) => (
             <ProductCard key={c.key} card={c} index={i} />
           ))}
         </div>
@@ -140,12 +119,11 @@ export function Categories({ title, categories, href = "/categories" }) {
         <SectionHead title={title} href={href} />
         <div className="cats">
           {categories.map((c, i) => (
-            <Reveal key={c.id} delay={i * 0.06}>
-              <Link href={c.href || `/categories/${c.id}`} className="cat" style={{ display: "block" }}>
+            <Link key={c.id} href={c.href || `/categories/${c.id}`} className="cat" style={{ display: "block" }}>
                 {c.image && <img {...pic(c.image, SIZES.card)} alt="" loading="lazy" />}
                 <span className="cat-label">
                   <span>
-                    <h3>{c.name}</h3>
+                    <h3>{t(c.name)}</h3>
                     <span style={{ fontSize: 13, opacity: 0.85 }}>{t("{0} products", { 0: c.count })}</span>
                   </span>
                   <span className="cat-arrow">
@@ -153,7 +131,6 @@ export function Categories({ title, categories, href = "/categories" }) {
                   </span>
                 </span>
               </Link>
-            </Reveal>
           ))}
         </div>
       </div>
@@ -168,18 +145,17 @@ export function Story() {
   return (
     <section className="section">
       <div className="wrap">
-        <Reveal className="story">
-          <div>
-            <p className="eyebrow">{site.name}</p>
-            <h2 style={{ margin: "12px 0 16px" }}>{s.title}</h2>
-            <p style={{ margin: 0 }}>{s.body}</p>
+        <div className={`story ${s.image ? "" : "no-image"}`}>
+          <div className="story-text">
+            {s.title && <h2>{s.title}</h2>}
+            {s.body && <p>{s.body}</p>}
           </div>
           {s.image && (
             <div className="story-img">
               <img {...pic(s.image, SIZES.half)} alt="" loading="lazy" />
             </div>
           )}
-        </Reveal>
+        </div>
       </div>
     </section>
   );
@@ -196,8 +172,7 @@ export function Brands({ title, brands, href = "/brands" }) {
         <SectionHead title={title} href={href} />
         <div className="brands">
           {brands.map((b, i) => (
-            <Reveal key={b.name} delay={Math.min(i, 6) * 0.05}>
-              <Link href={`/brands/${encodeURIComponent(b.name)}`} className="brand-card">
+            <Link key={b.name} href={`/brands/${encodeURIComponent(b.name)}`} className="brand-card">
                 <span className="brand-photo">{b.image ? <img {...pic(b.image, SIZES.thumb)} alt="" loading="lazy" /> : <span>{b.name.slice(0, 1)}</span>}</span>
                 <span className="brand-name">{b.name}</span>
                 <span className="brand-count">{b.count === 1 ? t("1 product") : t("{0} products", { 0: b.count })}</span>
@@ -205,7 +180,6 @@ export function Brands({ title, brands, href = "/brands" }) {
                   <ArrowUpRight width={16} height={16} />
                 </span>
               </Link>
-            </Reveal>
           ))}
         </div>
       </div>

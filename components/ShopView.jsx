@@ -7,7 +7,7 @@
 // page. Products come from Invento a page at a time, with numbered pages
 // (‹ 1 2 3 ›) kept in the address (?page=2) like every other filter.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { useSite } from "./Providers";
 import ProductCard from "./ProductCard";
 import SearchSelect from "./SearchSelect";
@@ -24,11 +24,12 @@ function SkeletonCard() {
   );
 }
 
-export default function ShopView({ categories, departments = [], brands = [], initial, first, pageSize = 24, lock = null, basePath = "/shop", head = null }) {
+export default function ShopView({ categories, departments = [], rooms = [], brands = [], initial, first, pageSize = 24, lock = null, basePath = "/shop", head = null }) {
   const { t } = useSite();
   const [q, setQ] = useState(initial.q || "");
   const [cat, setCat] = useState(lock?.type === "category" ? lock.value : initial.category || "");
   const [dept, setDept] = useState(initial.department || "");
+  const [room, setRoom] = useState(initial.room || "");
   const [brand, setBrand] = useState(lock?.type === "brand" ? lock.value : initial.brand || "");
   const [sale, setSale] = useState(!!initial.sale);
   const [onlyNew, setOnlyNew] = useState(!!initial.new);
@@ -43,11 +44,31 @@ export default function ShopView({ categories, departments = [], brands = [], in
   const [failed, setFailed] = useState(false);
   const top = useRef(null);
   const abort = useRef(null);
-  const firstRun = useRef(true);
+  const served = useRef(null); // the server's products these filters came with
+  const [seen, setSeen] = useState(first);
+
+  // A menu link to this same page (Women -> Men): the server sends new
+  // filters and products, so take them over.
+  if (seen !== first) {
+    setSeen(first);
+    setQ(initial.q || "");
+    setCat(lock?.type === "category" ? lock.value : initial.category || "");
+    setDept(initial.department || "");
+    setRoom(initial.room || "");
+    setBrand(lock?.type === "brand" ? lock.value : initial.brand || "");
+    setSale(!!initial.sale);
+    setOnlyNew(!!initial.new);
+    setFeatured(!!initial.featured);
+    setInStock(false);
+    setSort(initial.sort || "");
+    setPage(first.page || 1);
+    setItems(first.items);
+    setMeta({ total: first.total, pages: first.pages, categoryIds: first.categoryIds });
+  }
 
   const filters = useMemo(
-    () => ({ q, category: cat, department: dept, brand, sale: sale ? 1 : "", new: onlyNew ? 1 : "", featured: featured ? 1 : "", inStock: inStock ? 1 : "", sort }),
-    [q, cat, dept, brand, sale, onlyNew, featured, inStock, sort]
+    () => ({ q, category: cat, department: dept, room, brand, sale: sale ? 1 : "", new: onlyNew ? 1 : "", featured: featured ? 1 : "", inStock: inStock ? 1 : "", sort }),
+    [q, cat, dept, room, brand, sale, onlyNew, featured, inStock, sort]
   );
   // The address shows what the shopper chose (not the fixed category/brand of this page).
   const addressOf = (p) => {
@@ -85,14 +106,16 @@ export default function ShopView({ categories, departments = [], brands = [], in
 
   // New filters: back to page 1.
   useEffect(() => {
-    if (firstRun.current) {
-      firstRun.current = false;
+    if (served.current !== first) {
+      served.current = first;
+      abort.current?.abort();
+      setLoading(false);
       return;
     }
     window.history.replaceState(null, "", addressOf(1));
     load(1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters]);
+  }, [filters, first]);
 
   const goPage = (p) => {
     window.history.pushState(null, "", addressOf(p));
@@ -111,21 +134,26 @@ export default function ShopView({ categories, departments = [], brands = [], in
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filters]);
 
-  const visibleCats = useMemo(() => (dept || brand || q ? categories.filter((c) => meta.categoryIds?.includes(c.id)) : categories), [categories, dept, brand, q, meta.categoryIds]);
+  const visibleCats = useMemo(() => (dept || room || brand || q ? categories.filter((c) => meta.categoryIds?.includes(c.id)) : categories), [categories, dept, room, brand, q, meta.categoryIds]);
   const current = categories.find((c) => c.id === cat);
   const title =
-    [dept, lock?.type === "category" ? null : current?.name, lock?.type === "brand" ? null : brand].filter(Boolean).join(" · ") ||
+    [dept && t(dept), room && t(room), lock?.type === "category" ? null : current?.name, lock?.type === "brand" ? null : brand].filter(Boolean).join(" · ") ||
     (q ? t("Results for “{0}”", { 0: q }) : sale ? t("On sale") : onlyNew ? t("New arrivals") : featured ? t("Featured") : t("All products"));
   const reset = () => {
     setQ("");
     if (lock?.type !== "category") setCat("");
     setDept("");
+    setRoom("");
     if (lock?.type !== "brand") setBrand("");
     setSale(false);
     setOnlyNew(false);
     setFeatured(false);
     setInStock(false);
   };
+  // Tabs on top: departments (clothing) or rooms (furniture).
+  const byRoom = departments.length < 2 && rooms.length > 1;
+  const tabs = byRoom ? rooms : departments;
+  const tab = byRoom ? room : dept;
   const from = meta.total ? (page - 1) * pageSize + 1 : 0;
   const to = Math.min(meta.total, page * pageSize);
 
@@ -134,39 +162,52 @@ export default function ShopView({ categories, departments = [], brands = [], in
       {head || (
         <section className="shop-head">
           <div className="wrap">
-            <motion.p className="eyebrow" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              {meta.total === 1 ? t("1 product") : t("{0} products", { 0: meta.total })}
-            </motion.p>
-            <AnimatePresence mode="wait">
-              <motion.h1 key={title} style={{ marginTop: 10 }} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.4 }}>
-                {title}
-              </motion.h1>
-            </AnimatePresence>
+            <h1>{title}</h1>
+            <p className="muted shop-count" aria-live="polite">{meta.total === 1 ? t("1 product") : t("{0} products", { 0: meta.total })}</p>
           </div>
         </section>
       )}
-      {departments.length > 1 && (
+      {tabs.length > 1 && (
         <div className="wrap">
-          <div className="dept-tabs" role="tablist" aria-label={t("Departments")}>
-            {[{ name: "" }, ...departments].map((d) => (
+          <div className="dept-tabs" role="tablist" aria-label={byRoom ? t("Rooms") : t("Departments")}>
+            {[{ name: "" }, ...tabs].map((d) => (
               <button
                 key={d.name || "all"}
                 type="button"
                 role="tab"
-                aria-selected={dept === d.name}
+                aria-selected={tab === d.name}
                 className="dept-tab"
                 onClick={() => {
-                  setDept(d.name);
+                  (byRoom ? setRoom : setDept)(d.name);
                   if (lock?.type !== "category") setCat("");
                 }}
               >
-                {dept === d.name && <motion.span layoutId="dept-pill" className="dept-pill" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
-                <span>{d.name || t("All")}</span>
+                {tab === d.name && <motion.span layoutId="dept-pill" className="dept-pill" transition={{ type: "spring", stiffness: 420, damping: 36 }} />}
+                <span>{d.name ? t(d.name) : t("All")}</span>
               </button>
             ))}
           </div>
         </div>
       )}
+      <div className="wrap shop-tools">
+        <SearchSelect value={q} onSubmit={setQ} autoFocus={initial.focus} scope={lock ? { [lock.type]: lock.value } : {}} placeholder={lock ? t("Search in {0}", { 0: lock.label }) : undefined} />
+        {brands.length > 1 && lock?.type !== "brand" && (
+          <select className="select" value={brand} onChange={(e) => setBrand(e.target.value)} aria-label={t("Brand")}>
+            <option value="">{t("All brands")}</option>
+            {brands.map((b) => (
+              <option key={b.name} value={b.name}>
+                {b.name}
+              </option>
+            ))}
+          </select>
+        )}
+        <select className="select" value={sort} onChange={(e) => setSort(e.target.value)} aria-label={t("Sort")}>
+          <option value="">{q ? t("Best match") : t("Newest")}</option>
+          {q && <option value="new">{t("Newest")}</option>}
+          <option value="asc">{t("Price: low to high")}</option>
+          <option value="desc">{t("Price: high to low")}</option>
+        </select>
+      </div>
       <div className="toolbar" ref={top}>
         <div className="wrap toolbar-row">
           <div className="chips" role="toolbar">
@@ -189,23 +230,6 @@ export default function ShopView({ categories, departments = [], brands = [], in
               {t("In stock only")}
             </button>
           </div>
-          <SearchSelect value={q} onSubmit={setQ} autoFocus={initial.focus} scope={lock ? { [lock.type]: lock.value } : {}} placeholder={lock ? t("Search in {0}", { 0: lock.label }) : undefined} />
-          {brands.length > 1 && lock?.type !== "brand" && (
-            <select className="select" value={brand} onChange={(e) => setBrand(e.target.value)} aria-label={t("Brand")}>
-              <option value="">{t("All brands")}</option>
-              {brands.map((b) => (
-                <option key={b.name} value={b.name}>
-                  {b.name}
-                </option>
-              ))}
-            </select>
-          )}
-          <select className="select" value={sort} onChange={(e) => setSort(e.target.value)} aria-label={t("Sort")}>
-            <option value="">{q ? t("Best match") : t("Newest")}</option>
-            {q && <option value="new">{t("Newest")}</option>}
-            <option value="asc">{t("Price: low to high")}</option>
-            <option value="desc">{t("Price: high to low")}</option>
-          </select>
         </div>
       </div>
       <div className="wrap" style={{ paddingBottom: 24 }}>

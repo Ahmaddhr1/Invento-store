@@ -1,18 +1,22 @@
 "use client";
-// Sticky header (frosted once you scroll), desktop links with a sliding
-// underline, and on phones a menu that slides in with its links arriving one
-// after another. The cart icon bumps when something is added.
-import { useEffect, useState } from "react";
+// Sticky header. On computers each menu entry (Women, Phones, Bedroom...)
+// opens a panel with its categories, brands and models; on phones the same
+// entries open with a + inside a sliding menu. The cart icon bumps when
+// something is added.
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { useCart, useSite } from "./Providers";
-import { Bag, Close, Menu, Search, ArrowUpRight, WhatsApp, Phone, Plus } from "./Icons";
+import { Bag, ChevronDown, Close, Menu, Search, ArrowUpRight, WhatsApp, Phone, Plus } from "./Icons";
 import CartDrawer from "./CartDrawer";
 import SearchPanel from "./SearchPanel";
+import { groupsOf } from "@/lib/menu";
 import { pic, SIZES } from "@/lib/img";
 
-export default function Header({ categories = [], departments = [], brands = [] }) {
+const MAX_TOP = 5; // entries on the bar; the rest go under "More"
+
+export default function Header({ menu: entries = [], categories = [], departments = [], brands = [], hasSale = false }) {
   const { site, t } = useSite();
   const { count, setOpen } = useCart();
   const pathname = usePathname();
@@ -32,7 +36,23 @@ export default function Header({ categories = [], departments = [], brands = [] 
     setMenu(false);
     setOpenKey(null);
     setSearching(false);
+    setPanel(null);
   }, [pathname]);
+  // The panel opens after a short rest on a link (so crossing the bar
+  // doesn't flash panels) and closes a moment after the pointer leaves.
+  const [panel, setPanel] = useState(null);
+  const timer = useRef(null);
+  const showPanel = useCallback((key, wait) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setPanel(key), wait);
+  }, []);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    if (!panel) return;
+    const onKey = (e) => e.key === "Escape" && setPanel(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [panel]);
   // "/" opens search from anywhere (like big shops do), unless typing in a field.
   useEffect(() => {
     const onKey = (e) => {
@@ -51,15 +71,15 @@ export default function Header({ categories = [], departments = [], brands = [] 
     if (count) bump.start({ scale: [1, 1.25, 0.95, 1], transition: { duration: 0.5 } });
   }, [count, bump]);
 
-  // Clothing stores lead with their departments (Women / Men / Kids...),
-  // others with their top categories.
-  const deptHref = (d) => `/shop?department=${encodeURIComponent(d.name)}`;
-  const top = departments.length > 1 ? departments.slice(0, 4).map((d) => ({ href: deptHref(d), label: d.name })) : categories.slice(0, 3).map((c) => ({ href: `/categories/${c.id}`, label: c.name }));
-  const links = [
-    { href: "/shop", label: t("Shop") },
-    ...top,
-    ...site.pages.filter((p) => p.showInFooter).slice(0, 1).map((p) => ({ href: `/pages/${p.slug}`, label: p.title })),
-  ];
+  const top = entries.length > MAX_TOP + 1 ? entries.slice(0, MAX_TOP) : entries;
+  const rest = entries.slice(top.length);
+  const nav = [
+    ...top.map((e) => ({ key: `${e.type}:${e.id}`, href: e.href, label: t(e.name), image: e.image, sale: e.sale && e.type !== "category" ? `${e.href}&sale=1` : null, all: t("All {0}", { 0: t(e.name) }), groups: groupsOf(e, t) })),
+    rest.length > 0 && { key: "more", label: t("More"), groups: [{ key: "more", title: "", wide: true, items: rest.map((e) => ({ href: e.href, label: t(e.name) })) }] },
+    brands.length > 2 && { key: "brands", href: "/brands", label: t("Brands"), all: t("All brands"), groups: [{ key: "brands", title: "", wide: true, items: brands.slice(0, 16).map((b) => ({ href: `/brands/${encodeURIComponent(b.name)}`, label: b.name })) }] },
+    hasSale && { key: "sale", href: "/shop?sale=1", label: t("Sale"), hot: true, groups: [] },
+  ].filter(Boolean);
+  const openPanel = nav.find((n) => n.key === panel && n.groups.length);
   const wa = site.contact?.whatsapp?.replace(/\D/g, "");
   // Phone menu: plain links, and sections that open with a + to show
   // what's inside (same size and style as the plain rows).
@@ -68,11 +88,16 @@ export default function Header({ categories = [], departments = [], brands = [] 
   const pages = site.pages || [];
   const sections = [
     { key: "home", label: t("Home"), href: "/" },
-    categories.length
-      ? { key: "shop", label: t("Shop"), items: [{ href: "/shop", label: t("All products") }, ...categories.slice(0, 8).map((c) => ({ href: `/categories/${c.id}`, label: c.name })), ...(categories.length > 1 ? [{ href: "/categories", label: t("All categories") }] : [])] }
-      : { key: "shop", label: t("Shop"), href: "/shop" },
-    departments.length > 1 && { key: "departments", label: t("Departments"), items: departments.map((d) => ({ href: deptHref(d), label: d.name })) },
+    { key: "shop", label: t("All products"), href: "/shop" },
+    ...entries.map((e) => {
+      const groups = groupsOf(e, t);
+      const label = t(e.name);
+      if (!groups.length) return { key: `${e.type}:${e.id}`, label, href: e.href };
+      const items = groups.flatMap((g) => [...(groups.length > 1 ? [{ heading: g.title }] : []), ...g.items]);
+      return { key: `${e.type}:${e.id}`, label, items: [{ href: e.href, label: t("All {0}", { 0: label }) }, ...items] };
+    }),
     brands.length > 1 && { key: "brands", label: t("Brands"), items: [...brands.slice(0, 8).map((b) => ({ href: `/brands/${encodeURIComponent(b.name)}`, label: b.name })), { href: "/brands", label: t("All brands") }] },
+    hasSale && { key: "sale", label: t("Sale"), href: "/shop?sale=1" },
     pages.length > 1 && { key: "pages", label: t("Pages"), items: pages.map((p) => ({ href: `/pages/${p.slug}`, label: p.title })) },
     pages.length === 1 && { key: "page", label: pages[0].title, href: `/pages/${pages[0].slug}` },
     social.length > 0 && { key: "follow", label: t("Follow"), items: social.map((l) => ({ href: l.url, label: l.label || t(NAMES[l.type] || "Website"), external: true })) },
@@ -91,11 +116,24 @@ export default function Header({ categories = [], departments = [], brands = [] 
             {site.logo ? <img {...pic(site.logo, SIZES.thumb)} alt="" /> : null}
             <span>{site.name}</span>
           </Link>
-          <nav className="nav" aria-label="Main">
-            {links.map((l) => (
-              <Link key={l.href} href={l.href} aria-current={pathname === l.href.split("?")[0] && l.href === "/shop" ? "page" : undefined}>
-                {l.label}
-              </Link>
+          <nav className="nav" aria-label={t("Menu")} onMouseLeave={() => showPanel(null, 160)}>
+            <Link href="/shop" className="nav-link" aria-current={pathname === "/shop" ? "page" : undefined} onMouseEnter={() => showPanel(null, 80)}>
+              {t("Shop")}
+            </Link>
+            {nav.map((n) => (
+              <span key={n.key} className={`nav-item ${openPanel?.key === n.key ? "open" : ""}`} onMouseEnter={() => showPanel(n.groups.length ? n.key : null, panel ? 60 : 120)}>
+                {n.href && (
+                  <Link href={n.href} className={`nav-link ${n.hot ? "hot" : ""}`} onClick={() => showPanel(null, 0)}>
+                    {n.label}
+                  </Link>
+                )}
+                {n.groups.length > 0 && (
+                  <button type="button" className="nav-more" aria-expanded={openPanel?.key === n.key} aria-controls="nav-panel" aria-label={n.href ? t("Show {0} menu", { 0: n.label }) : undefined} onClick={() => showPanel(openPanel?.key === n.key ? null : n.key, 0)}>
+                    {!n.href && <span className="nav-link">{n.label}</span>}
+                    <ChevronDown />
+                  </button>
+                )}
+              </span>
             ))}
           </nav>
           <div className="header-actions">
@@ -114,7 +152,47 @@ export default function Header({ categories = [], departments = [], brands = [] 
             </motion.button>
           </div>
         </div>
+        {openPanel && (
+          <div id="nav-panel" className="nav-panel" onMouseEnter={() => showPanel(openPanel.key, 0)} onMouseLeave={() => showPanel(null, 160)}>
+            <div className="wrap nav-panel-inner" key={openPanel.key}>
+              <div className="nav-groups">
+                {openPanel.groups.map((g) => (
+                  <div key={g.key} className={`nav-group ${g.wide || g.items.length > 6 ? "wide" : ""}`}>
+                    {g.title && <p className="nav-title">{g.title}</p>}
+                    <ul>
+                      {g.items.map((it) => (
+                        <li key={it.href}>
+                          <Link href={it.href} onClick={() => showPanel(null, 0)}>
+                            {it.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+                {openPanel.href && (
+                  <div className="nav-foot">
+                    <Link href={openPanel.href} className="link" onClick={() => showPanel(null, 0)}>
+                      {openPanel.all}
+                    </Link>
+                    {openPanel.sale && (
+                      <Link href={openPanel.sale} className="link hot" onClick={() => showPanel(null, 0)}>
+                        {t("On sale")}
+                      </Link>
+                    )}
+                  </div>
+                )}
+              </div>
+              {openPanel.image && (
+                <Link href={openPanel.href} className="nav-photo" tabIndex={-1} aria-hidden="true" onClick={() => showPanel(null, 0)}>
+                  <img {...pic(openPanel.image, SIZES.card)} alt="" />
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
       </header>
+      {openPanel && <div className="nav-scrim" aria-hidden="true" />}
 
       <AnimatePresence>
         {menu && (
@@ -128,7 +206,7 @@ export default function Header({ categories = [], departments = [], brands = [] 
               initial={{ x: rtl ? "100%" : "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: rtl ? "100%" : "-100%" }}
-              transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
             >
               <div className="sheet-head">
                 <span className="brand" style={{ fontSize: 21 }}>{site.name}</span>
@@ -137,9 +215,9 @@ export default function Header({ categories = [], departments = [], brands = [] 
                 </button>
               </div>
               <div className="sheet-body">
-                <motion.nav className="menu-links" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: 0.05, delayChildren: 0.12 } } }}>
+                <nav className="menu-links">
                   {sections.map((sec) => (
-                    <motion.div key={sec.key} variants={{ hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } } }}>
+                    <div key={sec.key}>
                       {sec.items ? (
                         <div className={`menu-group ${openKey === sec.key ? "open" : ""}`}>
                           <button type="button" className="menu-row" aria-expanded={openKey === sec.key} onClick={() => setOpenKey(openKey === sec.key ? null : sec.key)}>
@@ -151,12 +229,14 @@ export default function Header({ categories = [], departments = [], brands = [] 
                           <div className="menu-sub">
                             <div>
                               {sec.items.map((it) =>
-                                it.external ? (
+                                it.heading ? (
+                                  <p key={it.heading} className="menu-heading">{it.heading}</p>
+                                ) : it.external ? (
                                   <a key={it.href} href={it.href} target="_blank" rel="noreferrer" className="menu-sub-link" tabIndex={openKey === sec.key ? 0 : -1}>
                                     {it.label}
                                   </a>
                                 ) : (
-                                  <Link key={it.href} href={it.href} className="menu-sub-link" tabIndex={openKey === sec.key ? 0 : -1}>
+                                  <Link key={it.href} href={it.href} onClick={() => setMenu(false)} className="menu-sub-link" tabIndex={openKey === sec.key ? 0 : -1}>
                                     {it.label}
                                   </Link>
                                 )
@@ -165,16 +245,16 @@ export default function Header({ categories = [], departments = [], brands = [] 
                           </div>
                         </div>
                       ) : (
-                        <Link href={sec.href} className="menu-row">
+                        <Link href={sec.href} className="menu-row" onClick={() => setMenu(false)}>
                           <span>{sec.label}</span>
                           <ArrowUpRight width={18} height={18} />
                         </Link>
                       )}
-                    </motion.div>
+                    </div>
                   ))}
-                </motion.nav>
+                </nav>
               </div>
-              <motion.div className="menu-foot" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.45 } }}>
+              <div className="menu-foot">
                 {wa && (
                   <a className="chip" href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer">
                     <WhatsApp width={16} height={16} /> {t("WhatsApp")}
@@ -185,7 +265,7 @@ export default function Header({ categories = [], departments = [], brands = [] 
                     <Phone width={16} height={16} /> <bdi dir="ltr">{site.contact.phone}</bdi>
                   </a>
                 )}
-              </motion.div>
+              </div>
             </motion.aside>
           </>
         )}

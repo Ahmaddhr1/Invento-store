@@ -1,11 +1,10 @@
 "use client";
-// A product card: the photo lifts and slowly zooms on hover and crossfades
+// A product card: the photo zooms a little on hover and crossfades
 // to the second photo; color dots switch the photo; "Add to cart" slides up
 // for single products (styles open their page to pick a size).
 import { useState } from "react";
 import Link from "next/link";
 import { sortSizes } from "@/lib/sizes";
-import { motion } from "motion/react";
 import { useCart, useSite } from "./Providers";
 import { Plus, Arrow } from "./Icons";
 import { pic, SIZES } from "@/lib/img";
@@ -52,13 +51,7 @@ export default function ProductCard({ card, index = 0 }) {
   const sizes = layout === "clothing" && !single ? sizesOf(card) : null;
 
   return (
-    <motion.article
-      className="card"
-      initial={{ opacity: 0, y: 28 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-      transition={{ duration: 0.8, delay: (index % 4) * 0.07, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <article className="card">
       <div className="card-media">
         {image ? (
           <>
@@ -107,7 +100,7 @@ export default function ProductCard({ card, index = 0 }) {
         <h3 className="card-title" style={{ fontFamily: "var(--font-sans)", letterSpacing: 0 }}>
           <Link href={href}>{p.title}</Link>
         </h3>
-        <Price price={single ? p.price : card.minPrice} compareAt={single ? p.compareAt : null} from={!single && from} />
+        <Price price={single ? p.price : card.minPrice} compareAt={single || !from ? p.compareAt : null} from={!single && from} />
         {card.swatches?.length > 1 && (
           <div className="swatches">
             {card.swatches.slice(0, 6).map((s) => (
@@ -127,6 +120,6 @@ export default function ProductCard({ card, index = 0 }) {
           </div>
         )}
       </div>
-    </motion.article>
+    </article>
   );
 }
