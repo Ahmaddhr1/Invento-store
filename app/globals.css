@@ -726,8 +726,11 @@ html[dir="rtl"] .select { background-position: 18px 18px, 13px 18px; }
 .lb-cat { min-height: 0; }
 .cat-count { font-size: 14px; }
 .lb-cats.n2 > * { grid-column: span 2; grid-row: span 2; }
-.lb-cats.n3 > :nth-child(2), .lb-cats.n3 > :nth-child(3) { grid-column: span 2; }
-.lb-cats.n4 > :nth-child(4) { grid-column: span 2; }
+/* three or four: equal tiles, no wide strips */
+@media (min-width: 641px) {
+  .lb-cats:is(.n3, .n4) > * { grid-column: auto; grid-row: span 2; }
+  .lb-cats.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .lb-cat h3 { font-size: clamp(24px, 2.6vw, 34px); }
 @media (max-width: 640px) {
   .lb-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 44vw; gap: 10px; }
@@ -982,14 +985,36 @@ a.footer-item:hover svg { opacity: 1; transform: translateX(2px); }
 .unveil { animation: unveil 0.8s var(--ease) both; animation-delay: calc(var(--i, 0) * 0.1s); }
 @keyframes unveil { from { clip-path: inset(0 0 100% 0 round 20px); } to { clip-path: inset(0 0 0 0 round 20px); } }
 
-/* ---------- short rows: one to three products fill the row ---------- */
+/* ---------- short rows: the row is filled, the photos keep their shape ----------
+   One or two items: square photo with the words beside it. Three: square tiles. */
 @media (min-width: 761px) {
   .grid.n1 { grid-template-columns: 1fr; }
   .grid.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  html .grid.n1 .card-media { aspect-ratio: 5 / 2; }
-  html .grid.n2 .card-media { aspect-ratio: 3 / 2; }
-  html .grid.n3 .card-media { aspect-ratio: 1 / 1; }
+  html .grid:is(.n1, .n2, .n3) .card-media { aspect-ratio: 1 / 1; }
+  .grid:is(.n1, .n2) .card { flex-direction: row; align-items: center; gap: 0; border-radius: var(--radius); background: var(--sunken); overflow: hidden; }
+  .grid:is(.n1, .n2) .card-media { flex: 0 0 50%; border-radius: 0; }
+  .grid:is(.n1, .n2) .card-body { flex: 1; min-width: 0; gap: 8px; padding: 24px; }
+  .grid.n2 .card-title { font-size: 20px; }
+  .grid.n1 .card-media { flex-basis: clamp(320px, 38%, 460px); }
+  .grid.n1 .card-body { gap: 12px; padding-inline: clamp(32px, 6vw, 88px); }
+  html .grid.n1 .card-title { font-size: clamp(28px, 3.4vw, 46px); line-height: 1.1; }
+  .grid.n1 .price { font-size: 22px; }
+
+  .cats.n3 .cat { aspect-ratio: 1 / 1; }
+  .cats.n2 .cat { aspect-ratio: 2 / 1; }
+  .cats.n2 .cat img { inset-inline: auto 0; width: 50%; }
+  .cats.n2 .cat::before { display: none; }
+  .cats.n2 .cat-label { inset-inline: 24px calc(50% + 16px); bottom: 22px; color: var(--ink); }
+  .cats.n2 .cat-label h3 { color: var(--ink); text-shadow: none; }
+
+  /* a category's own page: its photo sits beside the name */
+  .collection-head.has-image { min-height: 320px; align-items: center; color: var(--ink); background: var(--sunken); }
+  .collection-head.has-image h1, .collection-head.has-image .eyebrow { color: var(--ink); }
+  .collection-head.has-image .collection-sub { color: var(--muted); opacity: 1; }
+  .collection-head.has-image .wrap { padding-inline-end: 360px; }
+  .collection-cover { inset-block: 24px; inset-inline: auto max(20px, calc((100% - var(--max)) / 2 + 20px)); aspect-ratio: 1 / 1; border-radius: var(--radius); overflow: hidden; }
+  .collection-cover::after { display: none; }
 }
 @media (min-width: 761px) and (max-width: 1080px) {
   /* three columns would leave one card alone */

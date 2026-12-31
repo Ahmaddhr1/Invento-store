@@ -118,7 +118,7 @@ export function Categories({ title, categories, href = "/categories" }) {
     <section className="section">
       <div className="wrap">
         <SectionHead title={title} href={href} />
-        <Row className="cats">
+        <Row className={`cats n${categories.length}`}>
           {categories.map((c, i) => (
             <Link key={c.id} href={c.href || `/categories/${c.id}`} className="cat" style={{ display: "block" }}>
                 {c.image && <img {...pic(c.image, SIZES.card)} alt="" loading="lazy" />}
