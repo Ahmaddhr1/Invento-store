@@ -1,4 +1,4 @@
-import { Newsreader, Instrument_Sans, IBM_Plex_Sans_Arabic, Noto_Naskh_Arabic } from "next/font/google";
+import { fonts } from "./fonts";
 import "./globals.css";
 import { getCatalog } from "@/lib/api";
 import { dirOf, layoutOf, makeT } from "@/lib/i18n";
@@ -8,11 +8,6 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import PageLoading from "@/components/PageLoading";
 import { Suspense } from "react";
-
-const newsreader = Newsreader({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-newsreader", display: "swap" });
-const instrument = Instrument_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-instrument", display: "swap" });
-const plexAr = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", "600", "700"], variable: "--font-plex-ar", display: "swap", preload: false });
-const naskh = Noto_Naskh_Arabic({ subsets: ["arabic"], weight: ["500", "600"], variable: "--font-naskh", display: "swap", preload: false });
 
 export async function generateMetadata() {
   const data = await getCatalog();
@@ -30,7 +25,6 @@ export const viewport = { themeColor: "#faf9f5", viewportFit: "cover" };
 
 export default async function RootLayout({ children }) {
   const data = await getCatalog();
-  const fonts = `${newsreader.variable} ${instrument.variable} ${plexAr.variable} ${naskh.variable}`;
 
   if (data.offline) {
     const t = makeT("en");

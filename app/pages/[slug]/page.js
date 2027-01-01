@@ -7,10 +7,7 @@ async function load(slug) {
   return (data.site.pages || []).find((p) => p.slug === slug) || null;
 }
 
-export async function generateStaticParams() {
-  const data = await getCatalog();
-  return (data.site?.pages || []).map((p) => ({ slug: p.slug }));
-}
+export const generateStaticParams = async () => [];
 
 export async function generateMetadata({ params }) {
   const page = await load((await params).slug);

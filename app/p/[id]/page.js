@@ -1,12 +1,9 @@
 import { notFound } from "next/navigation";
-import { getCatalog, getProductPage, getProducts } from "@/lib/api";
+import { getCatalog, getProductPage } from "@/lib/api";
 import ProductView from "@/components/ProductView";
 
-// The newest products are made ahead; the others on their first visit.
-export async function generateStaticParams() {
-  const pages = await Promise.all([1, 2].map((page) => getProducts({ page, limit: 48, sort: "new" })));
-  return [...new Set(pages.flatMap((p) => p.items.map((c) => c.product.id)))].map((id) => ({ id }));
-}
+// Made on the first visit, then kept: a deploy never waits for (or fails on) products.
+export const generateStaticParams = async () => [];
 
 export async function generateMetadata({ params }) {
   const { id } = await params;
