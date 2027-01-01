@@ -139,7 +139,7 @@ export default function ShopView({ categories, departments = [], rooms = [], bra
   const current = categories.find((c) => c.id === cat);
   const title =
     [dept && t(dept), room && t(room), lock?.type === "category" ? null : current?.name, lock?.type === "brand" ? null : brand].filter(Boolean).join(" · ") ||
-    (q ? t("Results for “{0}”", { 0: q }) : sale ? t("On sale") : onlyNew ? t("New arrivals") : featured ? t("Featured") : t("All products"));
+    (q ? t("Results for “{0}”", { 0: q }) : sale ? t("On sale") : onlyNew ? t("New arrivals") : featured ? t("Featured") : t("Products"));
   const reset = () => {
     setQ("");
     if (lock?.type !== "category") setCat("");

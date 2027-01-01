@@ -33,7 +33,7 @@ export default function Footer({ menu = [], categories = [], brands = [] }) {
   ].filter(Boolean);
 
   const columns = [];
-  const shop = [{ href: "/shop", label: t("All products") }, ...menu.slice(0, 6).map((e) => ({ href: e.href, label: labelOf(e, t), external: /^https?:/i.test(e.href) }))];
+  const shop = [{ href: "/shop", label: t("Products") }, ...menu.slice(0, 6).map((e) => ({ href: e.href, label: labelOf(e, t), external: /^https?:/i.test(e.href) }))];
   if (categories.length > 1) shop.push({ href: "/categories", label: t("All categories") });
   if (brands.length > 1) shop.push({ href: "/brands", label: t("All brands") });
   if (menu.length) columns.push({ title: t("Shop"), items: shop });

@@ -96,7 +96,7 @@ export default function Header({ menu: entries = [], categories = [], department
   const pages = site.pages || [];
   const sections = [
     { key: "home", label: t("Home"), href: "/" },
-    { key: "shop", label: t("All products"), href: "/shop" },
+    { key: "shop", label: t("Products"), href: "/shop" },
     ...lists,
     showBrands && brands.length > 1 && { key: "brands", label: t("Brands"), href: "/brands", items: brandItems(8) },
     ...links.map(({ key, label, href }) => ({ key, label, href })),
