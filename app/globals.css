@@ -578,6 +578,8 @@ html[dir="rtl"] .select { background-position: 18px 18px, 13px 18px; }
 .footer-grid.cols-2 { grid-template-columns: 1.4fr 1fr; }
 .footer-grid.cols-3 { grid-template-columns: 1.4fr 1fr 1fr; }
 .footer-grid.cols-4 { grid-template-columns: 1.4fr 1fr 1fr 1fr; }
+/* room for the floating WhatsApp button */
+.footer-bottom.has-wa { padding-inline-end: 76px; }
 .footer h4 { margin: 0 0 14px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: color-mix(in srgb, var(--bg) 55%, transparent); font-family: var(--font-sans); font-weight: 600; }
 .footer-brand { font-family: var(--font-serif); font-size: 34px; color: #fff; letter-spacing: -0.02em; }
 .footer-list { display: grid; gap: 10px; font-size: 15px; }
