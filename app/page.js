@@ -22,14 +22,16 @@ export default async function Home() {
   const layout = layoutOf(site);
   // photos for the lookbook collage: the hero, then featured products, the story
   const collage = [...new Set([site.hero?.image, main?.images?.[0], ...lists.featured.map((c) => c.product.images[0]), site.story?.image, ...lists.all.map((c) => c.product.images[0])].filter(Boolean))].slice(0, 3);
-  const label = { departments: "Shop by department", brands: "Shop by brand", categories: "Shop by category", featured: "Featured", new: "New arrivals", sale: "On sale", all: "All products" };
+  const label = { departments: "Shop by department", brands: "Shop by brand", categories: "Shop by category", featured: "Featured", new: "New arrivals", sale: "On sale", all: "Products" };
 
   return (
     <>
       {site.sections
         .filter((s) => s.visible)
         .map((s) => {
-          const title = t(s.title || label[s.type] || "");
+          // "All products" is the title Invento saves by default
+          const own = s.title === "All products" ? "" : s.title;
+          const title = t(own || label[s.type] || "");
           switch (s.type) {
             case "hero":
               if (layout === "furniture") return <HeroShowroom key="hero" main={main} />;
