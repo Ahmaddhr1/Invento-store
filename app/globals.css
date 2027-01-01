@@ -448,12 +448,10 @@ html[dir="rtl"] .link { background-position: 100% 100%; }
 .shop-head { padding: 36px 0 4px; }
 .shop-head h1 { font-size: clamp(38px, 4.8vw, 64px); }
 .shop-count { margin: 10px 0 0; }
-.shop-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 20px; }
+.shop-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .shop-tools .field-search { margin-inline-end: auto; }
-.toolbar { position: sticky; top: 72px; z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); padding: 12px 0; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
-.toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; flex: 1 1 100%; min-width: 0; }
-.chips::-webkit-scrollbar { display: none; }
+.toolbar { position: sticky; top: 72px; z-index: 20; background: color-mix(in srgb, var(--bg) 90%, transparent); backdrop-filter: blur(12px); padding: 12px 0; margin: 14px 0 18px; border-bottom: 1px solid var(--line); }
+.chips { display: flex; gap: 8px; min-width: 0; }
 .field-search { position: relative; flex: 0 1 260px; }
 .field-search input, .select, .input {
   width: 100%;
@@ -1046,9 +1044,8 @@ a.footer-item:hover svg { opacity: 1; transform: translateX(2px); }
 /* ---------- rows that scroll sideways (components/Row.jsx) ---------- */
 /* "overflow-x: auto" alone lets a row scroll down too, whenever a card lifts
    or the tab pill slides. */
-.cats, .brands, .dept-tabs, .chips { overflow-y: hidden; overscroll-behavior-x: contain; }
+.cats, .brands, .dept-tabs { overflow-y: hidden; overscroll-behavior-x: contain; }
 .row-scroll { position: relative; min-width: 0; }
-.toolbar-row > .row-scroll { flex: 1 1 100%; }
 .row-btn { display: none; }
 @media (hover: hover) and (pointer: fine) {
   .row-btn { position: absolute; z-index: 3; top: 50%; width: 46px; height: 46px; margin-top: -23px; border-radius: 999px; display: grid; place-items: center; background: var(--bg); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 10px 26px -8px rgba(20, 20, 19, 0.35); transition: background 0.2s, color 0.2s; }
@@ -1062,6 +1059,32 @@ a.footer-item:hover svg { opacity: 1; transform: translateX(2px); }
   .small { --l: 0px; --r: 0px; }
   .small.more-left { --l: 42px; }
   .small.more-right { --r: 42px; }
-  .small > :is(.chips, .dept-tabs) { mask-image: linear-gradient(90deg, transparent calc(var(--l) * 0.8), #000 calc(var(--l) * 1.6), #000 calc(100% - var(--r) * 1.6), transparent calc(100% - var(--r) * 0.8)); }
+  .small > .dept-tabs { mask-image: linear-gradient(90deg, transparent calc(var(--l) * 0.8), #000 calc(var(--l) * 1.6), #000 calc(100% - var(--r) * 1.6), transparent calc(100% - var(--r) * 0.8)); }
 }
 .row-scroll:has(> .dept-tabs) { margin-top: 22px; width: fit-content; max-width: 100%; }
+
+/* ---------- shop filters (components/Filters.jsx) ---------- */
+.filter-btn { display: none; height: 42px; font-weight: 600; }
+.filter-btn svg { width: 18px; height: 18px; }
+.filter-count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; background: var(--ink); color: var(--bg); }
+.filter-select { max-width: 210px; text-overflow: ellipsis; font-size: 14px; }
+.active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px; }
+.active-filters .chip { height: 34px; padding: 0 12px; }
+.active-filters .chip svg { width: 14px; height: 14px; }
+.text-btn { padding: 6px 4px; font-size: 14px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.text-btn:hover { color: var(--ink); }
+.filter-panel { position: fixed; inset-inline: 0; max-width: 640px; margin-inline: auto; bottom: 0; z-index: 61; max-height: 88dvh; display: flex; flex-direction: column; background: var(--bg); border-radius: 24px 24px 0 0; padding: 18px 0 max(14px, env(safe-area-inset-bottom, 0px)); box-shadow: var(--shadow-lift); }
+.filter-panel .sheet-body { padding-block: 6px 18px; overscroll-behavior: contain; }
+.filter-group { padding-top: 18px; }
+.filter-group h3 { margin: 0 0 10px; font-family: var(--font-sans); font-size: 15px; font-weight: 650; }
+.filter-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-list .chip { max-width: 100%; }
+.filter-more { border-style: dashed; color: var(--muted); }
+.filter-foot { display: grid; grid-template-columns: auto 1fr; gap: 10px; padding: 14px 20px 0; border-top: 1px solid var(--line); }
+.filter-foot .btn { justify-content: center; }
+@media (max-width: 1023px) {
+  .filter-select, .tabs-wide { display: none; }
+  .filter-btn { display: inline-flex; }
+  .shop-tools { flex-wrap: nowrap; }
+  .shop-tools .field-search { flex: 1 1 0; min-width: 0; }
+}

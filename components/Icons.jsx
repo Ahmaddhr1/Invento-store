@@ -4,6 +4,7 @@ const base = { fill: "none", stroke: "currentColor", strokeWidth: 1.6, strokeLin
 export const Search = (p) => (<svg {...base} {...p}><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>);
 export const Bag = (p) => (<svg {...base} {...p}><path d="M5 8h14l-1 12H6L5 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>);
 export const Menu = (p) => (<svg {...base} {...p}><path d="M4 7h16M4 12h16M4 17h10" /></svg>);
+export const Sliders = (p) => (<svg {...base} {...p}><path d="M4 8h9M17 8h3M4 16h3M11 16h9" /><circle cx="15" cy="8" r="2" /><circle cx="9" cy="16" r="2" /></svg>);
 export const Close = (p) => (<svg {...base} {...p}><path d="M6 6l12 12M18 6 6 18" /></svg>);
 export const Arrow = (p) => (<svg {...base} className="arrow" {...p}><path d="M5 12h14M13 6l6 6-6 6" /></svg>);
 export const ArrowUpRight = (p) => (<svg {...base} className="arrow" {...p}><path d="M7 17 17 7M8 7h9v9" /></svg>);

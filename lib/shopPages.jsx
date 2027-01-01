@@ -12,7 +12,7 @@ import { CollectionHead, CategoryTiles, BrandTiles, PagedLinks, pageOf } from "@
 
 const PAGE_SIZE = 24;
 const pageNo = (sp) => Math.max(1, parseInt(sp.page, 10) || 1);
-const filtersOf = (sp) => ({ category: sp.category || "", department: sp.department || "", room: sp.room || "", brand: sp.brand || "", q: sp.q || "", sale: sp.sale === "1", new: sp.new === "1", featured: sp.featured === "1", sort: sp.sort || "" });
+const filtersOf = (sp) => ({ category: sp.category || "", department: sp.department || "", room: sp.room || "", brand: sp.brand || "", q: sp.q || "", sale: sp.sale === "1", new: sp.new === "1", featured: sp.featured === "1", inStock: sp.inStock === "1", sort: sp.sort || "" });
 
 async function firstPage(initial, sp) {
   const first = await getProducts({ ...initial, limit: PAGE_SIZE, page: pageNo(sp) });
