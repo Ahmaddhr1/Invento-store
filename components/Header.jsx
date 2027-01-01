@@ -121,7 +121,7 @@ export default function Header({ menu: entries = [], categories = [], department
           </Link>
           <nav className="nav" aria-label={t("Menu")} onMouseLeave={() => showPanel(null, 160)}>
             <Link href="/shop" className="nav-link" aria-current={pathname === "/shop" ? "page" : undefined} onMouseEnter={() => showPanel(null, 80)}>
-              {t("Shop")}
+              {t("Products")}
             </Link>
             {nav.map((n) => (
               <span key={n.key} className={`nav-item ${openPanel?.key === n.key ? "open" : ""}`} onMouseEnter={() => showPanel(n.items.length ? n.key : null, panel ? 60 : 120)}>

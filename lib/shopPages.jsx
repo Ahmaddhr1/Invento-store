@@ -24,7 +24,7 @@ const countOf = (t, n) => (n === 1 ? t("1 product") : t("{0} products", { 0: n }
 
 export async function shopMeta() {
   const data = await getCatalog();
-  return { title: data.offline ? "Shop" : makeT(data.site.language)("Shop") };
+  return { title: data.offline ? "Products" : makeT(data.site.language)("Products") };
 }
 export async function ShopPage({ sp = {} }) {
   const data = await getCatalog();

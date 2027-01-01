@@ -54,7 +54,7 @@ export default async function RootLayout({ children }) {
           <Suspense>
             <PageLoading label={makeT(lang)("Loading…")} />
           </Suspense>
-          <Footer menu={menuOf(data)} categories={data.categories} brands={data.brands || []} />
+          <Footer menu={menuOf(data)} categories={data.categories} brands={data.brands || []} hasSale={data.home?.sale?.length > 0} />
         </Providers>
       </body>
     </html>

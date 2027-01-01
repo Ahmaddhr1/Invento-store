@@ -17,7 +17,7 @@ function hrefOf(l) {
   return l.url;
 }
 
-export default function Footer({ menu = [], categories = [], brands = [] }) {
+export default function Footer({ menu = [], categories = [], brands = [], hasSale = false }) {
   const { site, t } = useSite();
   const c = site.contact || {};
   const links = site.links || [];
@@ -33,10 +33,15 @@ export default function Footer({ menu = [], categories = [], brands = [] }) {
   ].filter(Boolean);
 
   const columns = [];
-  const shop = [{ href: "/shop", label: t("Products") }, ...menu.slice(0, 6).map((e) => ({ href: e.href, label: labelOf(e, t), external: /^https?:/i.test(e.href) }))];
-  if (categories.length > 1) shop.push({ href: "/categories", label: t("All categories") });
-  if (brands.length > 1) shop.push({ href: "/brands", label: t("All brands") });
-  if (menu.length) columns.push({ title: t("Shop"), items: shop });
+  // the same groups as the menu at the top, not every category
+  const list = [
+    { href: "/shop", label: t("Products") },
+    categories.length > 0 && { href: "/categories", label: t("Categories") },
+    brands.length > 1 && site.menu?.brands !== false && { href: "/brands", label: t("Brands") },
+    hasSale && site.menu?.sale !== false && { href: "/shop?sale=1", label: t("Sale") },
+    ...menu.filter((e) => e.type === "link").slice(0, 6).map((e) => ({ href: e.href, label: labelOf(e, t), external: /^https?:/i.test(e.href) })),
+  ].filter(Boolean);
+  columns.push({ title: t("Menu"), items: list });
   if (pages.length || others.length) columns.push({ title: t("Pages"), items: [...pages.map((p) => ({ href: `/pages/${p.slug}`, label: p.title, icon: File })), ...others.map((l) => ({ href: hrefOf(l), label: l.label || t(NAMES[l.type] || "Website"), external: true, icon: LINK_ICONS[l.type] || LINK_ICONS.website }))] });
   if (contactRows.length) columns.push({ title: t("Contact"), items: contactRows });
   const cols = Math.min(4, 1 + columns.length);
@@ -94,7 +99,7 @@ export default function Footer({ menu = [], categories = [], brands = [] }) {
               </div>
             ))}
           </div>
-          <div className="footer-bottom">
+          <div className={`footer-bottom ${wa ? "has-wa" : ""}`}>
             <span>© {new Date().getFullYear()} {site.name}</span>
             <span>{t("Powered by Invento")}</span>
           </div>
