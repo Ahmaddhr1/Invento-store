@@ -1,5 +1,15 @@
+// Pages without filters are ready-made; an address with one of these goes to
+// the "filter" version of the same page (see lib/shopPages.jsx).
+const FILTERS = ["q", "category", "department", "room", "brand", "sale", "new", "featured", "sort", "inStock", "page", "focus"];
+const filtered = (source, keys) => keys.map((key) => ({ source, has: [{ type: "query", key }], destination: `${source}/filter` }));
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  rewrites: async () => ({
+    beforeFiles: [...["/shop", "/categories/:id", "/brands/:name"].flatMap((s) => filtered(s, FILTERS)), ...["/categories", "/brands"].flatMap((s) => filtered(s, ["page"]))],
+  }),
+  // Pages already opened (or hovered) are reused for a minute or so.
+  experimental: { staleTimes: { dynamic: 60, static: 180 } },
   poweredByHeader: false,
   images: {
     // Photos uploaded in Invento (UploadThing) are resized and turned into

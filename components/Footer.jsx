@@ -2,7 +2,7 @@
 // Footer built from what the shop filled in (Settings -> Website): brand,
 // pages, contact, and social links. Its layout follows how much there is -
 // one centered column with only a few links, up to four columns with more.
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useSite } from "./Providers";
 import { LINK_ICONS, WhatsApp, Phone, Mail, Pin, Clock, File } from "./Icons";
 import { labelOf } from "@/lib/menu";

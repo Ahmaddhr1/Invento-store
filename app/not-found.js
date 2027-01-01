@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { getCatalog } from "@/lib/api";
 import { makeT } from "@/lib/i18n";
 

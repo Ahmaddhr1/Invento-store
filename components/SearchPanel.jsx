@@ -5,7 +5,8 @@
 // departments and categories. Enter (or "See all") opens the full results
 // in the shop. Arrow keys move through the list; Escape closes.
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
+import { announce } from "@/components/PageLoading";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { useSite } from "./Providers";
@@ -76,6 +77,7 @@ export default function SearchPanel({ open, onClose, categories = [], department
   const go = (href) => {
     onClose();
     setQ("");
+    announce(href);
     router.push(href);
   };
   const onKey = (e) => {
@@ -117,7 +119,7 @@ export default function SearchPanel({ open, onClose, categories = [], department
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   onKeyDown={onKey}
-                  placeholder={t("Search products, brands, categories")}
+                  placeholder={t("Search products")}
                   aria-label={t("Search products")}
                   role="combobox"
                   aria-expanded={rows.length > 0}

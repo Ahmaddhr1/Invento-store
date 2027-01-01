@@ -4,7 +4,7 @@
 // entries open with a + inside a sliding menu. The cart icon bumps when
 // something is added.
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { useCart, useSite } from "./Providers";

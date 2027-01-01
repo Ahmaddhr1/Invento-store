@@ -3,7 +3,7 @@
 // (removed lines collapse away smoothly).
 import OrderSummary from "./OrderSummary";
 import { useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { AnimatePresence, motion } from "motion/react";
 import { useCart, useSite } from "./Providers";
 import { Bag, Close, Minus, Plus } from "./Icons";

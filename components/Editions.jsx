@@ -5,7 +5,7 @@
 // Lookbook (clothing): a collage of three photos that unveil one after another.
 // Both use a mosaic of large tiles for their rooms / departments. All motion
 // is CSS and plays once (see globals.css).
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useSite } from "./Providers";
 import { Hero, HeroPick, HeroText, SectionHead } from "./Sections";
 import { Arrow } from "./Icons";

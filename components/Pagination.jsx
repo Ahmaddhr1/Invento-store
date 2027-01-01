@@ -1,7 +1,7 @@
 "use client";
 // ‹ 1 2 3 … 9 › - numbered pages. With `hrefFor(page)` the numbers are
 // real links (shareable, crawlable); with `onPage` they're buttons.
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useSite } from "./Providers";
 import { ChevronLeft, ChevronRight } from "./Icons";
 

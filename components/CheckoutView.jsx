@@ -4,7 +4,7 @@
 // If the shop turned online orders off, the cart is sent on WhatsApp instead.
 import OrderSummary, { useOrderTotals } from "./OrderSummary";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { AnimatePresence, motion } from "motion/react";
 import { useCart, useSite } from "./Providers";
 import { Bag, Check, Phone, WhatsApp } from "./Icons";

@@ -6,8 +6,10 @@ import { menuOf } from "@/lib/menu";
 import Providers from "@/components/Providers";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import PageLoading from "@/components/PageLoading";
+import { Suspense } from "react";
 
-const newsreader = Newsreader({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-newsreader", display: "swap" });
+const newsreader = Newsreader({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-newsreader", display: "swap" });
 const instrument = Instrument_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-instrument", display: "swap" });
 const plexAr = IBM_Plex_Sans_Arabic({ subsets: ["arabic"], weight: ["400", "500", "600", "700"], variable: "--font-plex-ar", display: "swap", preload: false });
 const naskh = Noto_Naskh_Arabic({ subsets: ["arabic"], weight: ["500", "600"], variable: "--font-naskh", display: "swap", preload: false });
@@ -55,6 +57,9 @@ export default async function RootLayout({ children }) {
         <Providers site={site}>
           <Header menu={menuOf(data)} categories={data.categories} departments={data.departments || []} brands={data.brands || []} hasSale={data.home?.sale?.length > 0} />
           {children}
+          <Suspense>
+            <PageLoading label={makeT(lang)("Loading…")} />
+          </Suspense>
           <Footer menu={menuOf(data)} categories={data.categories} brands={data.brands || []} />
         </Providers>
       </body>
