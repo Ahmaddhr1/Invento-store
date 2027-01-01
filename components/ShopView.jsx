@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { useSite } from "./Providers";
+import Crumbs from "./Crumbs";
 import Row from "./Row";
 import ProductCard from "./ProductCard";
 import SearchSelect from "./SearchSelect";
@@ -43,7 +44,6 @@ export default function ShopView({ categories, departments = [], rooms = [], bra
   const [meta, setMeta] = useState({ total: first.total, pages: first.pages, categoryIds: first.categoryIds });
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
-  const top = useRef(null);
   const abort = useRef(null);
   const served = useRef(null); // the server's products these filters came with
   const [seen, setSeen] = useState(first);
@@ -121,8 +121,7 @@ export default function ShopView({ categories, departments = [], rooms = [], bra
   const goPage = (p) => {
     window.history.pushState(null, "", addressOf(p));
     load(p);
-    const y = (top.current?.getBoundingClientRect().top || 0) + window.scrollY - 140;
-    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
   // Browser back / forward between pages.
   useEffect(() => {
@@ -158,8 +157,14 @@ export default function ShopView({ categories, departments = [], rooms = [], bra
   const from = meta.total ? (page - 1) * pageSize + 1 : 0;
   const to = Math.min(meta.total, page * pageSize);
 
+  const base = t("Products");
+  const trail = lock
+    ? [lock.type === "category" ? { label: "Categories", href: "/categories" } : { label: "Brands", href: "/brands" }, { label: lock.label }]
+    : [{ label: "Products", href: "/shop" }, title !== base && { label: title }];
+
   return (
     <>
+      <Crumbs items={trail} />
       {head || (
         <section className="shop-head">
           <div className="wrap">
@@ -209,7 +214,7 @@ export default function ShopView({ categories, departments = [], rooms = [], bra
           <option value="desc">{t("Price: high to low")}</option>
         </select>
       </div>
-      <div className="toolbar" ref={top}>
+      <div className="toolbar">
         <div className="wrap toolbar-row">
           <Row small className="chips" role="toolbar">
             {lock?.type !== "category" && (

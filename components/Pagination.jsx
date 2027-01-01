@@ -29,7 +29,7 @@ export default function Pagination({ page, pages, total, from, to, onPage, hrefF
     if (disabled) return <span className={`${cls} off`} aria-hidden="true">{children}</span>;
     if (hrefFor)
       return (
-        <Link href={hrefFor(p)} className={cls} aria-label={label} aria-current={current ? "page" : undefined} scroll={false} onClick={() => onPage?.(p)}>
+        <Link href={hrefFor(p)} className={cls} aria-label={label} aria-current={current ? "page" : undefined} onClick={() => onPage?.(p)}>
           {children}
         </Link>
       );

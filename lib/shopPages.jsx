@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { getCatalog, getProducts, unreachable } from "@/lib/api";
 import { makeT } from "@/lib/i18n";
 import { roomsOf } from "@/lib/menu";
+import Crumbs from "@/components/Crumbs";
 import ShopView from "@/components/ShopView";
 import { CollectionHead, CategoryTiles, BrandTiles, PagedLinks, pageOf } from "@/components/Collections";
 
@@ -105,6 +106,7 @@ export async function CategoriesPage({ sp = {} }) {
   const pg = pageOf(list, pageNo(sp));
   return (
     <>
+      <Crumbs items={[{ label: "Categories" }]} />
       <CollectionHead sub={list.length === 1 ? t("1 category") : t("{0} categories", { 0: list.length })} title={t("All categories")} />
       <section className="wrap" style={{ paddingBottom: 24 }}>
         <CategoryTiles items={pg.items} countLabel={(n) => countOf(t, n)} />
@@ -125,6 +127,7 @@ export async function BrandsPage({ sp = {} }) {
   const pg = pageOf(list, pageNo(sp));
   return (
     <>
+      <Crumbs items={[{ label: "Brands" }]} />
       <CollectionHead sub={list.length === 1 ? t("1 brand") : t("{0} brands", { 0: list.length })} title={t("All brands")} />
       <section className="wrap" style={{ paddingBottom: 24 }}>
         <BrandTiles items={pg.items} countLabel={(n) => countOf(t, n)} />

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getCatalog } from "@/lib/api";
+import Crumbs from "@/components/Crumbs";
 
 async function load(slug) {
   const data = await getCatalog();
@@ -20,17 +21,20 @@ export default async function InfoPage({ params }) {
   if (!page) notFound();
   const paras = String(page.body || "").split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean);
   return (
-    <section className="section">
-      <div className="wrap">
-        <div>
-          <h1 style={{ marginBottom: 28 }}>{page.title}</h1>
+    <>
+      <Crumbs items={[{ label: page.title }]} />
+      <section className="section">
+        <div className="wrap">
+          <div>
+            <h1 style={{ marginBottom: 28 }}>{page.title}</h1>
+          </div>
+          <div className="prose">
+            {paras.map((p, i) => (
+              <p key={i} style={{ whiteSpace: "pre-line" }}>{p}</p>
+            ))}
+          </div>
         </div>
-        <div className="prose">
-          {paras.map((p, i) => (
-            <p key={i} style={{ whiteSpace: "pre-line" }}>{p}</p>
-          ))}
-        </div>
-      </div>
-    </section>
+      </section>
+    </>
   );
 }
