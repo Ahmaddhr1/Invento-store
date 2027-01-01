@@ -7,6 +7,7 @@ import Link from "@/components/Link";
 import { sortSizes } from "@/lib/sizes";
 import { AnimatePresence, motion } from "motion/react";
 import { useCart, useSite } from "./Providers";
+import Crumbs from "./Crumbs";
 import ProductCard, { Price } from "./ProductCard";
 import { Check, ChevronLeft, ChevronRight, Clock, File, Minus, Plus, Shield, Truck } from "./Icons";
 import { pic, SIZES } from "@/lib/img";
@@ -157,17 +158,17 @@ export default function ProductView({ product: initial, siblings, related, relat
 
   return (
     <>
+      <Crumbs items={[...(p.category ? [{ label: "Categories", href: "/categories" }, { label: p.category.name, href: `/categories/${p.category.id}` }] : [{ label: "Products", href: "/shop" }]), { label: p.title }]} />
       <div className="wrap pdp">
         <Gallery images={p.images} title={p.title} />
         <div className="info">
           <div>
             <div style={{ display: "grid", gap: 10 }}>
-              {(p.brand || p.category || p.department) && (
+              {(p.brand || p.department) && (
                 <p className="eyebrow crumbs">
                   {[
                     p.brand && <Link key="b" href={`/brands/${encodeURIComponent(p.brand)}`} className="link">{p.brand}</Link>,
                     p.department && <Link key="d" href={`/shop?department=${encodeURIComponent(p.department)}`} className="link">{p.department}</Link>,
-                    p.category && <Link key="c" href={`/categories/${p.category.id}`} className="link">{p.category.name}</Link>,
                   ]
                     .filter(Boolean)
                     .flatMap((el, i) => (i ? [<span key={`s${i}`}> · </span>, el] : [el]))}
