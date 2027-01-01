@@ -1,5 +1,5 @@
 // "All categories" / "All brands" pages: a grid of tiles, 24 per page.
-import Link from "next/link";
+import Link from "@/components/Link";
 import Pagination from "./Pagination";
 import { Arrow, ArrowUpRight } from "./Icons";
 import { pic, SIZES } from "@/lib/img";

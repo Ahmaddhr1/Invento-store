@@ -3,7 +3,7 @@
 // arrives; the one animated moment is the hero, in plain CSS (hero-in /
 // unveil in globals.css), so it never waits for scripts and never leaves a
 // photo hidden.
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useSite } from "./Providers";
 import Row from "./Row";
 import ProductCard, { Price } from "./ProductCard";

@@ -3,7 +3,7 @@
 // mouse on computers. Picking a size/color switches the variant in place
 // (the address follows). The add button turns into a check when added.
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { sortSizes } from "@/lib/sizes";
 import { AnimatePresence, motion } from "motion/react";
 import { useCart, useSite } from "./Providers";

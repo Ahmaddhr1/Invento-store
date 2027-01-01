@@ -4,7 +4,8 @@
 // categories. Pick one to open it; Enter (or "Show all results") filters
 // the page instead. Arrow keys move, Escape closes.
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
+import { announce } from "@/components/PageLoading";
 import { useRouter } from "next/navigation";
 import { useSite } from "./Providers";
 import { Price } from "./ProductCard";
@@ -45,6 +46,7 @@ export default function SearchSelect({ value, onSubmit, scope = {}, placeholder,
   };
   const go = (href) => {
     setOpen(false);
+    announce(href);
     router.push(href);
   };
   const onKey = (e) => {

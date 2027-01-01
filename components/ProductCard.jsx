@@ -3,7 +3,7 @@
 // to the second photo; color dots switch the photo; "Add to cart" slides up
 // for single products (styles open their page to pick a size).
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { sortSizes } from "@/lib/sizes";
 import { useCart, useSite } from "./Providers";
 import { Plus, Arrow } from "./Icons";

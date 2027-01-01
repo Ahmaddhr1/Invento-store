@@ -874,6 +874,16 @@ a.footer-item:hover svg { opacity: 1; transform: translateX(2px); }
 .shimmer { background: linear-gradient(100deg, var(--sunken) 30%, color-mix(in srgb, var(--sunken) 55%, var(--bg)) 50%, var(--sunken) 70%); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 .skeleton-card { pointer-events: none; }
+
+/* the next page's outline, shown while it loads */
+.page-outline { position: fixed; inset: 0; padding-top: 68px; z-index: 34; overflow: hidden; background: var(--bg); animation: fadeIn 0.15s ease-out; }
+.outline-list { display: grid; gap: 14px; padding-block: 36px; }
+.outline-list .grid { margin-top: 22px; }
+.outline-text { display: grid; gap: 18px; align-content: start; }
+.stage-outline { aspect-ratio: 4 / 5; border-radius: 22px; }
+
+/* photo boxes shimmer until their photo is there (data-ready: PageLoading.jsx) */
+:is(.card-media, .cat, .hero-visual, .stage, .lb-tile, .story-img, .sr-frame, .collection-cover):has(> img):not([data-ready]) { background: linear-gradient(100deg, var(--sunken) 30%, color-mix(in srgb, var(--sunken) 55%, var(--bg)) 50%, var(--sunken) 70%); background-size: 200% 100%; animation: shimmer 1.3s linear infinite; }
 .grid.is-loading { opacity: 0.55; transition: opacity 0.25s; }
 .grid { transition: opacity 0.25s; }
 .field-search { position: relative; }
