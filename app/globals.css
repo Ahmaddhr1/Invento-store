@@ -22,8 +22,8 @@
   --radius-sm: 10px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
-  --font-sans: var(--font-instrument), -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-newsreader-latin-ext), var(--font-newsreader-latin), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-instrument-latin-ext), var(--font-instrument-latin), -apple-system, "Segoe UI", sans-serif;
   --max: 1240px;
   color-scheme: light;
 }
@@ -48,8 +48,8 @@
   color-scheme: dark;
 }
 html[lang="ar"] {
-  --font-serif: var(--font-naskh), "Noto Naskh Arabic", serif;
-  --font-sans: var(--font-plex-ar), "IBM Plex Sans Arabic", sans-serif;
+  --font-serif: var(--font-naskh-arabic), var(--font-naskh-latin), "Noto Naskh Arabic", serif;
+  --font-sans: var(--font-plex-ar-arabic), var(--font-plex-ar-latin), "IBM Plex Sans Arabic", sans-serif;
 }
 
 * { box-sizing: border-box; }
