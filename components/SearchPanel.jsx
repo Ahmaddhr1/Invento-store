@@ -119,7 +119,7 @@ export default function SearchPanel({ open, onClose, categories = [], department
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   onKeyDown={onKey}
-                  placeholder={t("Search products, brands, categories")}
+                  placeholder={t("Search products")}
                   aria-label={t("Search products")}
                   role="combobox"
                   aria-expanded={rows.length > 0}

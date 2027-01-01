@@ -81,7 +81,7 @@ export default function SearchSelect({ value, onSubmit, scope = {}, placeholder,
         }}
         onFocus={() => setOpen(true)}
         onKeyDown={onKey}
-        placeholder={placeholder || t("Search products, brands, categories")}
+        placeholder={placeholder || t("Search products")}
         aria-label={t("Search products")}
         role="combobox"
         aria-expanded={!!showList}

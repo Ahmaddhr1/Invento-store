@@ -888,6 +888,8 @@ a.footer-item:hover svg { opacity: 1; transform: translateX(2px); }
 .grid { transition: opacity 0.25s; }
 .field-search { position: relative; }
 .field-search input { padding-inline-end: 64px; }
+/* an empty box has no "clear" button: the hint gets the whole width */
+.field-search input:placeholder-shown { padding-inline-end: 16px; text-overflow: ellipsis; }
 .search-clear { position: absolute; inset-inline-end: 10px; top: 50%; translate: 0 -50%; width: 26px; height: 26px; border-radius: 999px; display: grid; place-items: center; background: var(--sunken); color: var(--muted); }
 .search-clear svg { position: static; translate: none; width: 14px; height: 14px; }
 .search-wait { position: absolute; inset-inline-end: 44px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 999px; border: 2px solid var(--line); border-top-color: var(--ink); animation: spin 0.7s linear infinite; }
