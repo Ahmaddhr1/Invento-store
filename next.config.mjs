@@ -9,7 +9,11 @@ const nextConfig = {
       { protocol: "https", hostname: "utfs.io" },
     ],
     formats: ["image/webp"],
-    minimumCacheTTL: 60 * 60 * 24 * 30,
+    // Same widths as lib/img.js. A photo's address never changes, so a resized
+    // copy can be kept for a year.
+    deviceSizes: [480, 640, 828, 1200, 1920],
+    imageSizes: [128, 256],
+    minimumCacheTTL: 60 * 60 * 24 * 365,
   },
 };
 export default nextConfig;

@@ -90,11 +90,11 @@ export function SectionHead({ title, href }) {
 }
 
 // A photo tile that opens a category.
-function Tile({ item: c }) {
+function Tile({ item: c, count }) {
   const { t } = useSite();
   return (
     <Link href={c.href || `/categories/${c.id}`} className="cat" style={{ display: "block" }}>
-      {c.image && <img {...pic(c.image, SIZES.card)} alt="" loading="lazy" />}
+      {c.image && <img {...pic(c.image, SIZES.tile(count))} alt="" loading="lazy" />}
       <span className="cat-label">
         <span>
           <h3>{t(c.name)}</h3>
@@ -122,7 +122,7 @@ export function ProductRow({ title, cards, href, rows = 1 }) {
         <SectionHead title={title} href={href} />
         <div className={`grid n${show.length}`}>
           {show.map((c, i) => (
-            <ProductCard key={c.key} card={c} index={i} />
+            <ProductCard key={c.key} card={c} index={i} wide={show.length < 4 && show.length % 2 === 1 && i === show.length - 1} eager={false} />
           ))}
         </div>
       </div>
@@ -138,7 +138,7 @@ export function Categories({ title, categories, href = "/categories" }) {
         <SectionHead title={title} href={href} />
         <Row className={`cats n${categories.length}`}>
           {categories.map((c) => (
-            <Tile key={c.id} item={c} />
+            <Tile key={c.id} item={c} count={categories.length} />
           ))}
         </Row>
       </div>

@@ -36,7 +36,8 @@ function sizesOf(card) {
   return sortSizes([...seen.values()], (z) => z.value);
 }
 
-export default function ProductCard({ card, index = 0 }) {
+// wide: alone on its row on a phone. eager: near the top of the page.
+export default function ProductCard({ card, index = 0, wide = false, eager = index < 4 }) {
   const { t, layout } = useSite();
   const { add } = useCart();
   const [swatch, setSwatch] = useState(null);
@@ -55,8 +56,8 @@ export default function ProductCard({ card, index = 0 }) {
       <div className="card-media">
         {image ? (
           <>
-            <img {...pic(image, SIZES.card)} alt={p.title} loading={index < 4 ? "eager" : "lazy"} />
-            {alt && <img className="alt" {...pic(alt, SIZES.card)} alt="" loading="lazy" />}
+            <img {...pic(image, wide ? SIZES.wide : SIZES.card)} alt={p.title} loading={eager ? "eager" : "lazy"} />
+            {alt && <img className="alt" {...pic(alt, SIZES.card)} alt="" loading="lazy" fetchPriority="low" />}
           </>
         ) : (
           <span className="card-placeholder">{p.title.slice(0, 1)}</span>

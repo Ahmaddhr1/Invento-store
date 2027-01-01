@@ -17,7 +17,7 @@ export function CollectionHead({ title, sub, image }) {
     <section className={`collection-head ${image ? "has-image" : ""}`}>
       {image && (
         <div className="collection-cover">
-          <img {...pic(image, SIZES.full)} alt="" />
+          <img {...pic(image, SIZES.cover)} alt="" fetchPriority="high" />
         </div>
       )}
       <div className="wrap">
