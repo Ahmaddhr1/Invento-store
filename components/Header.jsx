@@ -1,7 +1,7 @@
 "use client";
-// Sticky header. On computers each menu entry (Women, Phones, Bedroom...)
-// opens a panel with its categories and brands; on phones the same
-// entries open with a + inside a sliding menu. The cart icon bumps when
+// Sticky header. The menu depends on what the store sells: Gender, Rooms,
+// Categories, Brands. On computers each opens a panel with its links; on
+// phones the same ones open with a + inside a sliding menu. The cart icon bumps when
 // something is added.
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "@/components/Link";
@@ -11,10 +11,10 @@ import { useCart, useSite } from "./Providers";
 import { Bag, ChevronDown, Close, Menu, Search, ArrowUpRight, WhatsApp, Phone, Plus } from "./Icons";
 import CartDrawer from "./CartDrawer";
 import SearchPanel from "./SearchPanel";
-import { groupsOf, labelOf } from "@/lib/menu";
+import { groupedMenu } from "@/lib/menu";
 import { pic, SIZES } from "@/lib/img";
 
-const MAX_TOP = 5; // entries on the bar; the rest go under "More"
+const MAX_LINKS = 3; // the owner's own links on the bar; the rest go under "More"
 
 export default function Header({ menu: entries = [], categories = [], departments = [], brands = [], hasSale = false }) {
   const { site, t } = useSite();
@@ -71,17 +71,23 @@ export default function Header({ menu: entries = [], categories = [], department
     if (count) bump.start({ scale: [1, 1.25, 0.95, 1], transition: { duration: 0.5 } });
   }, [count, bump]);
 
-  const top = entries.length > MAX_TOP + 1 ? entries.slice(0, MAX_TOP) : entries;
-  const rest = entries.slice(top.length);
   const showBrands = site.menu?.brands !== false;
   const showSale = hasSale && site.menu?.sale !== false;
+  const groups = groupedMenu(entries, categories, t);
+  const lists = groups.filter((g) => g.items.length);
+  const links = groups.filter((g) => !g.items.length);
+  const brandItems = (n) => brands.slice(0, n).map((b) => ({ href: `/brands/${encodeURIComponent(b.name)}`, label: b.name }));
+  // the owner's links: the first ones on the bar, the rest under "More"
+  const top = links.length > MAX_LINKS + 1 ? links.slice(0, MAX_LINKS) : links;
+  const rest = links.slice(top.length);
   const nav = [
-    ...top.map((e) => ({ key: `${e.type}:${e.id}`, href: e.href, label: labelOf(e, t), image: e.image, sale: e.sale && e.type !== "category" ? `${e.href}&sale=1` : null, groups: groupsOf(e, t) })),
-    rest.length > 0 && { key: "more", label: t("More"), groups: [{ key: "more", title: "", wide: true, items: rest.map((e) => ({ href: e.href, label: labelOf(e, t) })) }] },
-    showBrands && brands.length > 2 && { key: "brands", href: "/brands", label: t("Brands"), groups: [{ key: "brands", title: "", wide: true, items: brands.slice(0, 16).map((b) => ({ href: `/brands/${encodeURIComponent(b.name)}`, label: b.name })) }] },
-    showSale && { key: "sale", href: "/shop?sale=1", label: t("Sale"), hot: true, groups: [] },
+    ...lists,
+    showBrands && brands.length > 2 && { key: "brands", href: "/brands", label: t("Brands"), items: brandItems(16) },
+    ...top,
+    rest.length > 0 && { key: "more", label: t("More"), items: rest },
+    showSale && { key: "sale", href: "/shop?sale=1", label: t("Sale"), hot: true, items: [] },
   ].filter(Boolean);
-  const openPanel = nav.find((n) => n.key === panel && n.groups.length);
+  const openPanel = nav.find((n) => n.key === panel && n.items.length);
   const wa = site.contact?.whatsapp?.replace(/\D/g, "");
   // Phone menu: plain links, and sections that open with a + to show
   // what's inside (same size and style as the plain rows).
@@ -91,14 +97,9 @@ export default function Header({ menu: entries = [], categories = [], department
   const sections = [
     { key: "home", label: t("Home"), href: "/" },
     { key: "shop", label: t("All products"), href: "/shop" },
-    ...entries.map((e) => {
-      const groups = groupsOf(e, t);
-      const label = labelOf(e, t);
-      if (!groups.length) return { key: `${e.type}:${e.id}`, label, href: e.href };
-      const items = groups.flatMap((g) => [...(groups.length > 1 ? [{ heading: g.title }] : []), ...g.items]);
-      return { key: `${e.type}:${e.id}`, label, href: e.href, items };
-    }),
-    showBrands && brands.length > 1 && { key: "brands", label: t("Brands"), href: "/brands", items: brands.slice(0, 8).map((b) => ({ href: `/brands/${encodeURIComponent(b.name)}`, label: b.name })) },
+    ...lists,
+    showBrands && brands.length > 1 && { key: "brands", label: t("Brands"), href: "/brands", items: brandItems(8) },
+    ...links.map(({ key, label, href }) => ({ key, label, href })),
     showSale && { key: "sale", label: t("Sale"), href: "/shop?sale=1" },
     pages.length > 1 && { key: "pages", label: t("Pages"), items: pages.map((p) => ({ href: `/pages/${p.slug}`, label: p.title })) },
     pages.length === 1 && { key: "page", label: pages[0].title, href: `/pages/${pages[0].slug}` },
@@ -123,13 +124,13 @@ export default function Header({ menu: entries = [], categories = [], department
               {t("Shop")}
             </Link>
             {nav.map((n) => (
-              <span key={n.key} className={`nav-item ${openPanel?.key === n.key ? "open" : ""}`} onMouseEnter={() => showPanel(n.groups.length ? n.key : null, panel ? 60 : 120)}>
+              <span key={n.key} className={`nav-item ${openPanel?.key === n.key ? "open" : ""}`} onMouseEnter={() => showPanel(n.items.length ? n.key : null, panel ? 60 : 120)}>
                 {n.href && (
                   <Link href={n.href} className={`nav-link ${n.hot ? "hot" : ""}`} onClick={() => showPanel(null, 0)}>
                     {n.label}
                   </Link>
                 )}
-                {n.groups.length > 0 && (
+                {n.items.length > 0 && (
                   <button type="button" className="nav-more" aria-expanded={openPanel?.key === n.key} aria-controls="nav-panel" aria-label={n.href ? t("Show {0} menu", { 0: n.label }) : undefined} onClick={() => showPanel(openPanel?.key === n.key ? null : n.key, 0)}>
                     {!n.href && <span className="nav-link">{n.label}</span>}
                     <ChevronDown />
@@ -158,32 +159,22 @@ export default function Header({ menu: entries = [], categories = [], department
           <div id="nav-panel" className="nav-panel" onMouseEnter={() => showPanel(openPanel.key, 0)} onMouseLeave={() => showPanel(null, 160)}>
             <div className="wrap nav-panel-inner" key={openPanel.key}>
               <div className="nav-groups">
-                {openPanel.groups.map((g) => (
-                  <div key={g.key} className={`nav-group ${g.wide || g.items.length > 6 ? "wide" : ""}`}>
-                    {g.title && <p className="nav-title">{g.title}</p>}
-                    <ul>
-                      {g.items.map((it) => (
-                        <li key={it.href}>
-                          <Link href={it.href} onClick={() => showPanel(null, 0)}>
-                            {it.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-                {openPanel.sale && (
-                  <div className="nav-foot">
-                    <Link href={openPanel.sale} className="link hot" onClick={() => showPanel(null, 0)}>
-                      {t("On sale")}
-                    </Link>
-                  </div>
-                )}
+                <div className={`nav-group ${openPanel.items.length > 6 ? "wide" : ""}`}>
+                  <ul>
+                    {openPanel.items.map((it) => (
+                      <li key={it.href}>
+                        <Link href={it.href} onClick={() => showPanel(null, 0)}>
+                          {it.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
               {openPanel.image && (
-                <Link href={openPanel.href} className="nav-photo" tabIndex={-1} aria-hidden="true" onClick={() => showPanel(null, 0)}>
+                <div className="nav-photo" aria-hidden="true">
                   <img {...pic(openPanel.image, SIZES.card)} alt="" />
-                </Link>
+                </div>
               )}
             </div>
           </div>
