@@ -3,7 +3,7 @@
 // (/categories/[id]) or one brand (/brands/[name]) - `lock` fixes that
 // category or brand. Departments are tabs on a computer; the rest (category,
 // the brands of that category, on sale / in stock, sort) is in Filters.jsx:
-// select boxes in one line, or one Filters button on phones and tablets. The search box is a select: it
+// select boxes in one line, or behind one Filters button on phones and tablets. The search box is a select: it
 // suggests products, brands and categories as you type; Enter filters the
 // page. Products come from Invento a page at a time, with numbered pages
 // (‹ 1 2 3 ›) kept in the address (?page=2) like every other filter.
@@ -173,7 +173,7 @@ export default function ShopView({ categories, departments = [], rooms = [], bra
     if (lock?.type !== "category") setCat("");
   };
 
-  // The filters, as lists of choices.
+  // The filters: what each select box offers.
   const one = (value, set, list) => list.map((o) => ({ ...o, on: value === o.value, pick: () => set(o.value) }));
   const show = (x = {}) => {
     setSale(!!x.sale);
@@ -195,29 +195,24 @@ export default function ShopView({ categories, departments = [], rooms = [], bra
   const groups = [
     tabs.length > 1 && {
       key: "tab",
-      phoneOnly: true,
+      panelOnly: true,
       label: byRoom ? t("Room") : t("Department"),
-      options: one(tab, pickTab, [{ value: "", label: t("All") }, ...tabs.map((d) => ({ value: d.name, label: t(d.name) }))]),
+      options: one(tab, pickTab, [{ value: "", label: byRoom ? t("All rooms") : t("All departments") }, ...tabs.map((d) => ({ value: d.name, label: t(d.name) }))]),
     },
     lock?.type !== "category" && visibleCats.length > 1 && {
       key: "category",
       label: t("Category"),
-      options: one(cat, setCat, [{ value: "", label: t("All"), title: t("All categories") }, ...visibleCats.map((c) => ({ value: c.id, label: c.name }))]),
+      options: one(cat, setCat, [{ value: "", label: t("All categories") }, ...visibleCats.map((c) => ({ value: c.id, label: c.name }))]),
     },
     lock?.type !== "brand" && brands.length > 1 && visibleBrands.length > 0 && {
       key: "brand",
       label: t("Brand"),
-      options: one(brand, setBrand, [{ value: "", label: t("All"), title: t("All brands") }, ...visibleBrands.map((b) => ({ value: b.name, label: b.name }))]),
+      options: one(brand, setBrand, [{ value: "", label: t("All brands") }, ...visibleBrands.map((b) => ({ value: b.name, label: b.name }))]),
     },
     {
       key: "show",
       label: t("Show"),
-      options: [
-        { value: "sale", label: t("On sale"), on: sale, pick: () => setSale(!sale) },
-        { value: "stock", label: t("In stock only"), on: inStock, pick: () => setInStock(!inStock) },
-        ...extras,
-      ],
-      select: extras.length ? [...extras, ...shows.map((x) => ({ ...x, on: false }))] : shows,
+      options: extras.length ? [...extras, ...shows.map((x) => ({ ...x, on: false }))] : shows,
     },
     {
       key: "sort",
