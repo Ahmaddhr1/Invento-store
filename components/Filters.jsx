@@ -1,55 +1,28 @@
 "use client";
-// The shop's filters. Each group is a list of choices: department or room
+// The shop's filters, each one a select box: department or room
 // (whatever the store sells by), category, brand, "on sale / in stock", sort.
-//   phones and tablets: one Filters button that opens a panel with every list
-//   desktop: the same groups as select boxes, in one line
+//   phones and tablets: one Filters button that opens a panel with all of them
+//   desktop: the same boxes in one line
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { useSite } from "./Providers";
 import { Close, Sliders } from "./Icons";
 
-const MAX = 14; // a longer list starts folded
-
-function Group({ g }) {
-  const { t } = useSite();
-  const [all, setAll] = useState(false);
-  const more = !all && g.options.length > MAX + 2;
-  const shown = more ? g.options.filter((o, i) => i < MAX || o.on) : g.options;
+function FilterSelect({ g, className }) {
   return (
-    <section className="filter-group" role="group" aria-label={g.label}>
-      <h3>{g.label}</h3>
-      <div className="filter-list">
-        {shown.map((o) => (
-          <button key={o.value} type="button" className="chip" aria-pressed={o.on} onClick={o.pick}>
-            {o.label}
-          </button>
-        ))}
-        {more && (
-          <button type="button" className="chip filter-more" onClick={() => setAll(true)}>
-            {t("+{0} more", { 0: g.options.length - shown.length })}
-          </button>
-        )}
-      </div>
-    </section>
+    <select className={`select ${className}`} aria-label={g.label} value={g.options.find((o) => o.on)?.value ?? ""} onChange={(e) => g.options.find((o) => o.value === e.target.value)?.pick()}>
+      {g.options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
+    </select>
   );
 }
 
 export function FilterSelects({ groups }) {
-  return groups
-    .filter((g) => !g.phoneOnly)
-    .map((g) => {
-      const options = g.select || g.options;
-      return (
-        <select key={g.key} className="select filter-select" aria-label={g.label} value={options.find((o) => o.on)?.value ?? ""} onChange={(e) => options.find((o) => o.value === e.target.value)?.pick()}>
-          {options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.value ? o.label : o.title || o.label}
-            </option>
-          ))}
-        </select>
-      );
-    });
+  return groups.filter((g) => !g.panelOnly).map((g) => <FilterSelect key={g.key} g={g} className="filter-select" />);
 }
 
 export function FilterButton({ groups, count, total, onClear }) {
@@ -93,7 +66,10 @@ export function FilterButton({ groups, count, total, onClear }) {
                   </div>
                   <div className="sheet-body">
                     {groups.map((g) => (
-                      <Group key={g.key} g={g} />
+                      <label key={g.key} className="filter-field">
+                        <span>{g.label}</span>
+                        <FilterSelect g={g} className="" />
+                      </label>
                     ))}
                   </div>
                   <div className="filter-foot">
